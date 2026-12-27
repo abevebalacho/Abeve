@@ -19,7 +19,7 @@ export interface ButtonProps {
 export interface FieldProps {
   label: string;
   /** Tells the phone which keyboard to show, and what it may fill in by itself. */
-  kind?: 'text' | 'email' | 'code';
+  kind?: 'text' | 'search' | 'email' | 'code';
   value?: string;
   onChangeText?: (text: string) => void;
   onSubmit?: () => void;
@@ -59,6 +59,8 @@ export interface ListProps<Entry> {
   empty: ReactNode;
   /** Scrolls together with the list, so large text never pushes the list off the screen. */
   header?: ReactNode;
+  /** After the last one, such as a button that loads more. */
+  footer?: ReactNode;
 }
 
 export interface ConfirmDialogProps {

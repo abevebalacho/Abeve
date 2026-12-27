@@ -25,6 +25,7 @@ export {
   type ItemPageRequest,
   type NewItem,
 } from './item';
+export { readKeptData, type KeptData } from './kept-data';
 export * from './legal';
 export {
   TooManyItemsError,

@@ -101,6 +101,7 @@ function Controls() {
       <Buttons />
       <h2>{t('design.fields')}</h2>
       <Field label={t('design.name')} onChangeText={setName} value={name} />
+      <Field kind="search" label={t('items.search')} />
       <Field label={t('design.wrong')} problem={t('design.problem')} />
       <DateField label={t('design.date')} onChange={setDay} value={day} />
       <h2>{t('design.choices')}</h2>
@@ -180,6 +181,7 @@ function Rows() {
     <List
       empty={null}
       entries={['first', 'second'] as const}
+      footer={<Button label={t('items.more')} />}
       keyOf={(id) => id}
       renderEntry={(id) => <ItemCard subtitle={t('design.small')} title={t(`design.${id}`)} />}
     />

@@ -4,6 +4,7 @@ import {
   THEMES,
   type AuthService,
   type NotificationService,
+  type PlainMessageKey,
   type PushAccess,
   type SignedInUser,
   type UserSettings,
@@ -21,16 +22,16 @@ import {
   spacing,
   Toggle,
 } from '@repo/ui/native';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { TextStorage } from './lib/chunked-storage';
 import { LegalLinks } from './legal-screen';
 import { usageRefusalKey, type UsageConsent } from './lib/usage-consent';
 import { Page } from './page';
 import { usePreferences, useTranslate } from './preferences';
+import { useAccountSettings } from './use-account-settings';
 import { useAction } from './use-action';
 import { itemDraftKey } from './use-draft';
-import { useLoad } from './use-load';
 
 interface AccountSettingsProps {
   userId: string;
@@ -108,23 +109,15 @@ function Display() {
 /** What is kept with the account, and not on this device: notifications and privacy. */
 function AccountSettings({ userId, settings, notifications, usageConsent }: AccountSettingsProps) {
   const t = useTranslate();
-  const load = useCallback(() => settings.get(), [settings]);
-  const { data, status, retry, setData } = useLoad(load);
+  const { data, status, retry, problems, change } = useAccountSettings(settings, userId);
   const [push, setPush] = useState<PushAccess['status'] | null>(null);
-  const { isBusy, problem, run } = useAction();
+  const { isBusy, problem: pushProblem, run } = useAction();
 
-  const [failedIn, setFailedIn] = useState<'notifications' | 'privacy'>('notifications');
-  const save = (part: typeof failedIn, action: () => Promise<UserSettings>) => {
-    setFailedIn(part);
-    void run(async () => {
-      setData(await action());
-    });
+  const changeNotifications = (changes: Partial<UserSettings>) => {
+    change('notifications', changes, () => settings.update(changes));
   };
-  const change = (changes: Partial<UserSettings>) => {
-    save('notifications', () => settings.update(changes));
-  };
-  const problemIn = (part: typeof failedIn) =>
-    problem !== null && failedIn === part && <Message kind="problem">{t(problem)}</Message>;
+  const problemIn = (problem: PlainMessageKey | null | undefined) =>
+    problem && <Message kind="problem">{t(problem)}</Message>;
 
   return (
     <>
@@ -138,22 +131,20 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
             text={t('status.loadFailed')}
           />
         )}
-        {data !== null && (
+        {data !== undefined && (
           <>
             <Toggle
-              disabled={isBusy}
               label={t('settings.push')}
               onChange={(pushEnabled) => {
-                change({ pushEnabled });
+                changeNotifications({ pushEnabled });
               }}
               value={data.pushEnabled}
             />
             <Line />
             <Toggle
-              disabled={isBusy}
               label={t('settings.email')}
               onChange={(emailEnabled) => {
-                change({ emailEnabled });
+                changeNotifications({ emailEnabled });
               }}
               value={data.emailEnabled}
             />
@@ -168,30 +159,30 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
             disabled={isBusy}
             label={t('settings.pushEnable')}
             onPress={() => {
-              setFailedIn('notifications');
               void run(async () => {
                 setPush(await notifications.register({ ask: true }));
               });
             }}
           />
         )}
-        {problemIn('notifications')}
+        {problemIn(problems.notifications ?? pushProblem)}
       </Section>
-      {data !== null && (
+      {data !== undefined && (
         <Section>
           <AppText kind="heading">{t('settings.privacy')}</AppText>
           <Toggle
-            disabled={isBusy}
             label={t('settings.usage')}
             onChange={(isAgreed) => {
-              save('privacy', () => usageConsent.change(userId, isAgreed));
+              change('privacy', { usageConsent: isAgreed }, () =>
+                usageConsent.change(userId, isAgreed),
+              );
             }}
             value={data.usageConsent}
           />
           <AppText color="textMuted" kind="small">
             {t('settings.usageNote')}
           </AppText>
-          {problemIn('privacy')}
+          {problemIn(problems.privacy)}
         </Section>
       )}
     </>

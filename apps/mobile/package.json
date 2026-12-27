@@ -16,6 +16,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "@repo/shared": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.10",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",

@@ -1,6 +1,13 @@
 import type { ListProps } from './component.types';
 
-export function List<Entry>({ entries, keyOf, renderEntry, empty, header }: ListProps<Entry>) {
+export function List<Entry>({
+  entries,
+  keyOf,
+  renderEntry,
+  empty,
+  header,
+  footer,
+}: ListProps<Entry>) {
   return (
     <>
       {header}
@@ -13,6 +20,7 @@ export function List<Entry>({ entries, keyOf, renderEntry, empty, header }: List
           ))}
         </ul>
       )}
+      {footer}
     </>
   );
 }

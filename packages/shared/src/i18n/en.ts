@@ -67,6 +67,13 @@ export const en: Record<keyof typeof he, string> = {
   'items.name': 'Name',
   'items.save': 'Save',
   'items.invalidName': 'A name is required, up to {max} characters.',
+  'items.saving': 'Saving now',
+  'items.notSaved': '"{title}" was not saved. You can try again.',
+  'items.tooMany':
+    'You can save up to {max} items, and you reached the end. The new one was not saved.',
+  'items.search': 'Search the list',
+  'items.notFound': 'No items like this were found.',
+  'items.more': 'More',
   'items.saveFailed': 'Not saved. Your text is still here, and you can try again.',
   'items.saveOffline':
     'You are offline, so this is not saved yet. Your text is still here, and you can try again.',
@@ -146,7 +153,7 @@ export const en: Record<keyof typeof he, string> = {
     'When something breaks, a technical report is sent. Email addresses and other personal details are removed from it first.',
   'privacy.device.title': 'What is kept on your device',
   'privacy.device.text':
-    'Your sign-in, display choices, and text that you typed and did not save yet. The website uses cookies only for sign-in, language and the design theme. There are no advertising cookies.',
+    'Your sign-in, display choices, and text that you typed and did not save yet. The app also keeps your latest items and your settings on the device, so it opens quickly. They are deleted when you sign out or delete the account. The website uses cookies only for sign-in, language and the design theme. There are no advertising cookies.',
   'privacy.not.title': 'What we do not do',
   'privacy.not.text':
     'Your data is not sold, is not used for advertising, and you are not tracked in other apps or websites. Location, contacts and payment details are not collected.',
@@ -174,7 +181,7 @@ export const en: Record<keyof typeof he, string> = {
   'terms.content.text':
     'What you created stays yours. The service keeps it and shows it to you, and not to other people.',
   'terms.content.limits':
-    'You can save up to 100 files, up to 5 MB each and up to 100 MB in total. Pictures and PDF files are accepted.',
+    'You can save up to 1,000 items, and get notifications on up to 20 devices. You can save up to 100 files, up to 5 MB each and up to 100 MB in total. Pictures and PDF files are accepted.',
   'terms.forbidden.title': 'What is not allowed',
   'terms.forbidden.text':
     'Do not harm the service or other people, try to enter the account of someone else, send spam or store illegal content.',

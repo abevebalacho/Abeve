@@ -7,7 +7,7 @@ import {
   type Preferences,
   type UserSettingsRepository,
 } from '@repo/shared';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useAccountLocale } from '@/account-locale';
 import { createUsageConsent } from '@/lib/usage-consent';
 import { SettingsScreen } from '@/settings-screen';
@@ -125,6 +125,34 @@ describe('notifications', () => {
     await waitFor(async () => {
       expect(await settings.get()).toMatchObject({ pushEnabled: false, emailEnabled: false });
     });
+  });
+
+  it('shows a change before the server answered, and sends quick changes in order', async () => {
+    const settings = createMemoryUserSettings();
+    const update = settings.update.bind(settings);
+    const answers: (() => void)[] = [];
+    const sent = jest.spyOn(settings, 'update').mockImplementation(async (changes) => {
+      await new Promise<void>((resolve) => answers.push(resolve));
+      return update(changes);
+    });
+    await show({ settings });
+    const toggle = () => screen.getByRole('switch', { name: 'התראות בטלפון' });
+    await fireEvent.press(toggle());
+    expect(toggle()).not.toBeChecked();
+    await fireEvent.press(toggle());
+    expect(toggle()).toBeChecked();
+    expect(sent).toHaveBeenCalledTimes(1);
+    await act(() => answers[0]?.());
+    await waitFor(() => {
+      expect(sent).toHaveBeenCalledTimes(2);
+    });
+    // The answer about the first one does not move the toggle back.
+    expect(toggle()).toBeChecked();
+    await act(() => answers[1]?.());
+    await waitFor(async () => {
+      expect((await settings.get()).pushEnabled).toBe(true);
+    });
+    expect(toggle()).toBeChecked();
   });
 
   it('says so when a change was not saved, and shows what is really on', async () => {

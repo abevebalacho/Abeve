@@ -257,6 +257,74 @@ describe('supabase', () => {
   });
 });
 
+describe('a session that is on the device', () => {
+  const KEY = 'sb-example-auth-token';
+  const keep = (session: unknown) => new Map([[KEY, JSON.stringify(session)]]);
+  /** The client of the app, with a session that ended an hour ago. */
+  function returning(answers: Record<string, { status: number; body: unknown }>) {
+    const kept = keep({ ...SESSION, expires_at: 1 });
+    const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
+      auth: {
+        autoRefreshToken: false,
+        storageKey: KEY,
+        storage: {
+          getItem: (key) => kept.get(key) ?? null,
+          setItem: (key, value) => void kept.set(key, value),
+          removeItem: (key) => void kept.delete(key),
+        },
+      },
+      global: {
+        fetch: (input) => {
+          const answer = answers[new URL(new Request(input).url).pathname];
+          if (!answer) return Promise.reject(new TypeError('Failed to fetch'));
+          return Promise.resolve(Response.json(answer.body, { status: answer.status }));
+        },
+      },
+    });
+    const page = { openSignInPage: () => Promise.resolve(null), returnTo: '' };
+    const read = () => Promise.resolve(kept.get(KEY) ?? null);
+    return { auth: createSupabaseAuthService(client, page, read), kept };
+  }
+
+  it('says whose it is before it was renewed, and also when there is no server', async () => {
+    const { auth, kept } = returning({});
+    expect(await auth.rememberedUser()).toEqual(USER);
+    const heard = vi.fn();
+    auth.onChange(heard);
+    // It tries again for half a minute before it gives up.
+    vi.useFakeTimers();
+    const problem = problemOf(auth.currentUser());
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await problem).toBe('offline');
+    vi.useRealTimers();
+    // Not signed out, so nothing of the person is deleted.
+    expect(heard).not.toHaveBeenCalled();
+    expect(kept.size).toBe(1);
+  });
+
+  it('is gone when the server refuses to renew it', async () => {
+    const { auth } = returning({
+      '/auth/v1/token': {
+        status: 400,
+        body: { code: 400, error_code: 'refresh_token_not_found', msg: 'x' },
+      },
+    });
+    expect(await auth.currentUser()).toBeNull();
+    expect(await auth.rememberedUser()).toBeNull();
+  });
+
+  it.each(['', '{', 'null', '{"user":{"id":"x","email":"a"}}'])(
+    'is nobody when it cannot be read: %j',
+    async (text) => {
+      const { client } = clientWith({});
+      const page = { openSignInPage: () => Promise.resolve(null), returnTo: '' };
+      const auth = createSupabaseAuthService(client, page, () => Promise.resolve(text));
+      expect(await auth.rememberedUser()).toBeNull();
+      expect(await createSupabaseAuthService(client, page).rememberedUser()).toBeNull();
+    },
+  );
+});
+
 describe('switches', () => {
   const PATH = '/rest/v1/feature_flags';
   it('are read from the server', async () => {
