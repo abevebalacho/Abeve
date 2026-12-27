@@ -2,6 +2,7 @@ import { isAuthError, type SupabaseClient, type User } from '@supabase/supabase-
 import {
   accountExportSchema,
   AuthProblemError,
+  captchaTokenSchema,
   emailSchema,
   signInCodeSchema,
   type AuthProblem,
@@ -69,11 +70,16 @@ export function createSupabaseAuthService(
         data.subscription.unsubscribe();
       };
     },
-    requestCode: async (input, locale) => {
+    requestCode: async (input, locale, captcha) => {
       const email = emailSchema.parse(input);
+      const captchaToken = captchaTokenSchema.parse(captcha);
       const { error } = await auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true, data: { locale } },
+        options: {
+          shouldCreateUser: true,
+          data: { locale },
+          ...(captchaToken !== undefined && { captchaToken }),
+        },
       });
       throwIf(error);
     },
