@@ -22,6 +22,7 @@ function variablesOf({
     ...Object.entries(fontSize).map(([name, size]) => [`size-${name}`, rem(size)]),
     ['title-line', titleLine],
     ['row-flow', rows === 'apart' ? 'row wrap' : 'column nowrap'],
+    ['row-align', rows === 'apart' ? 'baseline' : 'start'],
     ...Object.entries(radius).map(([name, size]) => [`radius-${name}`, `${size}px`]),
     ...Object.entries(line).map(([name, size]) => [`line-${name}`, `${size}px`]),
   ]

@@ -129,7 +129,7 @@ body,
   flex-flow: var(--row-flow);
   justify-content: space-between;
   gap: 0 16px;
-  align-items: baseline;
+  align-items: var(--row-align);
   padding-block: 14px;
   overflow-wrap: anywhere;
 }

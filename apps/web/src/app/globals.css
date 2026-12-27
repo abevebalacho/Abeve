@@ -284,6 +284,8 @@ pre {
 @media (min-width: 800px) {
   main.wide .row {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    row-gap: 0;
+    align-items: baseline;
   }
 
   main.wide .row > * {
