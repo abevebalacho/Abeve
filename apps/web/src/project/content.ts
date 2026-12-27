@@ -16,6 +16,7 @@ import stage08 from '../../../../docs/learn/08.md';
 import stage09 from '../../../../docs/learn/09.md';
 import stage10 from '../../../../docs/learn/10.md';
 import stage11 from '../../../../docs/learn/11.md';
+import stage12 from '../../../../docs/learn/12.md';
 import changePath from '../../../../docs/learn/change-path.md';
 import glossary from '../../../../docs/learn/glossary.md';
 import practice from '../../../../docs/learn/practice.md';
@@ -51,6 +52,7 @@ export const documents = {
   'learn/09.md': stage09,
   'learn/10.md': stage10,
   'learn/11.md': stage11,
+  'learn/12.md': stage12,
   'learn/change-path.md': changePath,
   'learn/glossary.md': glossary,
   'learn/practice.md': practice,

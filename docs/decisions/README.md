@@ -11,7 +11,7 @@
 | [05](05-monitoring.md) | ניטור ומדידה | Sentry + PostHog | 0 |
 | [06](06-build.md) | בנייה והפצה | EAS (שמו החדש: Expo Services) | 0, ועוד עלות חנויות |
 | [07](07-testing.md) | בדיקות | Vitest, Jest, Playwright, PGlite | 0 |
-| [08](08-design.md) | עיצוב | רכיבים שלנו, גופנים ו-Phosphor בריפו | 0 |
+| [10](10-design.md) | עיצוב | רכיבים שלנו, גופנים ו-Phosphor בריפו | 0 |
 
 ## איך נבדק כל נתון
 

@@ -16,7 +16,7 @@ function variablesOf({
   return [
     ...names.map((name) => [name, `light-dark(${colors.light[name]},${colors.dark[name]})`]),
     ...Object.entries(fonts).flatMap(([name, { family, weight }]) => [
-      [`font-${name}`, `'${family}',system-ui,sans-serif`],
+      [`font-${name}`, `'${family}','${family} Fallback',system-ui,sans-serif`],
       [`weight-${name}`, weight],
     ]),
     ...Object.entries(fontSize).map(([name, size]) => [`size-${name}`, rem(size)]),

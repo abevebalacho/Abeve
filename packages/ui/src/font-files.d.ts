@@ -3,3 +3,8 @@ declare module '*.ttf' {
   const file: number;
   export default file;
 }
+
+declare module '*.woff2' {
+  const file: number;
+  export default file;
+}

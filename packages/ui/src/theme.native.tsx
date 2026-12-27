@@ -32,8 +32,9 @@ function createTheme(settings: ThemeSettings, hasFonts: boolean): Theme {
   const { colors, fonts, ...shapes } = looks[settings.look];
   const styleOf = ({ native, weight }: LookTokens['fonts']['regular']): TextStyle => {
     if (!hasFonts) return { fontWeight: weight >= 600 ? '700' : '400' };
+    if (Platform.OS !== 'web') return { fontFamily: native };
     // Only a browser accepts a list. It shows the next one until the file arrives.
-    return { fontFamily: Platform.OS === 'web' ? `${native}, system-ui, sans-serif` : native };
+    return { fontFamily: `${native}, ${native}-Latin, system-ui, sans-serif` };
   };
   return {
     ...settings,
