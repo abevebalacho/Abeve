@@ -8,6 +8,8 @@ const PAGES = [
   '/privacy',
   '/terms',
   '/delete-account',
+  '/sign-in',
+  '/two-step',
   '/dashboard',
   '/dashboard/users',
   '/dashboard/users/aaaaaaaa-0000-4000-8000-000000000001',

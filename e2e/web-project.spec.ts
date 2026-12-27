@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expectAccessible } from './accessibility';
 
@@ -252,8 +252,13 @@ test('the control screen says what is known, and never hides what is not', async
 
 test('a finished lesson is counted, also after the page is opened again', async ({ page }) => {
   await page.goto('/learn');
+  // One for each numbered package, and one for each part of the system.
+  const lessons = [
+    ...readdirSync('docs/learn').filter((name) => /^\d+\.md$/.test(name)),
+    ...readdirSync('docs/learn/systems'),
+  ].length;
   const finished = (count: number) =>
-    `סיימת ${put(count)} מתוך ${put(21)} שיעורים. נשארו ${put(21 - count)}.`;
+    `סיימת ${put(count)} מתוך ${put(lessons)} שיעורים. נשארו ${put(lessons - count)}.`;
   const progress = page.getByRole('status').filter({ hasText: 'סיימת' });
   await expect(progress).toHaveText(finished(0));
   await page.getByRole('main').getByRole('listitem').first().getByRole('link').click();
