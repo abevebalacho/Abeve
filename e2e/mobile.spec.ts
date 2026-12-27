@@ -305,3 +305,112 @@ for (const [language, locale] of [
     );
   });
 }
+
+for (const language of ['עברית', 'English'] as const) {
+  test(`the lock hides the app until the person is recognised, ${language}`, async ({ page }) => {
+    // The locked screen in every look, each in two colors.
+    test.slow();
+    const isHebrew = language === 'עברית';
+    const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
+    // LOCAL SUBSTITUTE: a question of the browser plays the phone. OK is a person who was recognised.
+    let isRecognised = false;
+    let asked = 0;
+    page.on('dialog', (dialog) => {
+      asked++;
+      void (isRecognised ? dialog.accept() : dialog.dismiss());
+    });
+    const lockedTitle = title(page, say('האפליקציה נעולה', 'The app is locked'));
+    const unlock = button(page, say('פתיחת הנעילה', 'Unlock'));
+    const lock = page.getByRole('switch', {
+      name: say('נעילה בזיהוי פנים או טביעת אצבע', 'Lock with face or fingerprint'),
+    });
+    const settings = title(page, say('הגדרות', 'Settings'));
+
+    await page.goto('/');
+    if (!isHebrew) await button(page, language).click();
+    await button(page, say('דילוג', 'Skip')).click();
+    await tab(page, say('הגדרות', 'Settings')).click();
+    await expect(lock).not.toBeChecked();
+    expect(asked).toBe(0);
+    await lock.click();
+    await expect(page.getByText(say('הזיהוי בוטל', 'You cancelled'))).toBeVisible();
+    await expect(lock).not.toBeChecked();
+    await expectAccessible(page, { name: 'app-lock-refused' });
+    isRecognised = true;
+    await lock.click();
+    await expect(lock).toBeChecked();
+    await expectAccessible(page, { name: 'app-lock-on' });
+
+    isRecognised = false;
+    await page.reload();
+    await expect(lockedTitle).toBeVisible();
+    await expect(settings).toBeHidden();
+    await expect(page.getByText('sample@example.com')).toBeHidden();
+    await expect(tab(page, say('הגדרות', 'Settings'))).toHaveCount(0);
+    await expectAccessible(page, { name: 'app-locked' });
+    isRecognised = true;
+    await unlock.click();
+    await expect(settings).toBeVisible();
+
+    // A link that opens while the app is locked waits under the lock.
+    isRecognised = false;
+    await page.goto('/items/new');
+    await expect(lockedTitle).toBeVisible();
+    await expect(page.getByLabel(say('שם', 'Name'), { exact: true })).toBeHidden();
+    isRecognised = true;
+    await unlock.click();
+    await expect(page.getByLabel(say('שם', 'Name'), { exact: true })).toBeVisible();
+
+    // A window is drawn above everything, so it closes and comes back.
+    await page.goto('/settings');
+    await button(page, say('מחיקת החשבון', 'Delete account')).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const move = (state: 'hidden' | 'visible', passed: number) =>
+      page.evaluate(
+        ([next, ms]) => {
+          const now = Date.now() + ms;
+          Date.now = () => now;
+          Object.defineProperty(document, 'visibilityState', { configurable: true, value: next });
+          document.dispatchEvent(new Event('visibilitychange'));
+        },
+        [state, passed] as const,
+      );
+    isRecognised = false;
+    await move('hidden', 0);
+    await expect(settings).toBeHidden();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await move('visible', 5_000);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await move('hidden', 0);
+    await move('visible', 30_000);
+    await expect(lockedTitle).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    isRecognised = true;
+    await unlock.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    let last = say('מדויק', 'Precise');
+    for (const [name, picture] of [
+      [say('נועז', 'Bold'), 'bold'],
+      [say('ידידותי', 'Friendly'), 'friendly'],
+    ] as const) {
+      isRecognised = true;
+      await page.goto('/design');
+      await button(page, `${say('ערכת עיצוב', 'Design theme')}: \u2068${last}\u2069`).click();
+      await page.getByRole('radio', { name, exact: true }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      last = name;
+      isRecognised = false;
+      await page.goto('/settings');
+      await expect(lockedTitle).toBeVisible();
+      await expectAccessible(page, { name: `app-locked-${picture}` });
+    }
+
+    // The way out, and then the lock is gone.
+    await button(page, say('יציאה', 'Sign out')).click();
+    await expect(page.getByLabel(say('כתובת מייל', 'Email address'))).toBeVisible();
+    await page.goto('/settings');
+    await expect(lock).not.toBeChecked();
+  });
+}

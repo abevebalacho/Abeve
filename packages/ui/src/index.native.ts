@@ -4,6 +4,7 @@ export { Button } from './button.native';
 export { Choice, Toggle } from './choice.native';
 export type * from './component.types';
 export { ConfirmDialog } from './confirm-dialog.native';
+export { CoveredProvider, useCovered } from './covered.native';
 export { DateField } from './date-field.native';
 export { Field } from './field.native';
 export { fontFiles } from './fonts.native';

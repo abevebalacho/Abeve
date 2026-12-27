@@ -1,6 +1,7 @@
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from './button.native';
 import type { ConfirmDialogProps } from './component.types';
+import { useCovered } from './covered.native';
 import { Message } from './message.native';
 import { AppText } from './text.native';
 import { useTheme } from './theme.native';
@@ -20,6 +21,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { colors, direction, radius } = useTheme();
   const isReduced = useReducedMotion();
+  const isCovered = useCovered();
   return (
     <Modal
       animationType={isReduced ? 'none' : 'fade'}
@@ -29,7 +31,7 @@ export function ConfirmDialog({
         if (!isBusy) onCancel();
       }}
       transparent
-      visible={isOpen}
+      visible={isOpen && !isCovered}
     >
       {/* A window of its own, so it does not get the direction of the screen below it. */}
       <View accessibilityViewIsModal style={[styles.backdrop, { direction }]}>

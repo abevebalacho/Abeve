@@ -1,4 +1,5 @@
 export * from './admin';
+export * from './app-lock';
 export { fitsSetting, isStoreUrl, isVersion } from './app-settings';
 export { gateFor, isOlder, loadAppStatus, OPEN, type AppGate, type AppStatus } from './app-status';
 export * from './auth';

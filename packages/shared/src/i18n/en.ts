@@ -90,6 +90,25 @@ export const en: Record<keyof typeof he, string> = {
   'settings.usage': 'Help improve the app',
   'settings.usageNote':
     'Only while this is on, we count which screens are opened and when an Item is created, with a random number for this device. Without your name, email or what you type. You can turn it off at any time, and the number is deleted.',
+  'settings.lock': 'Lock',
+  'settings.lockToggle': 'Lock with face or fingerprint',
+  'settings.lockNote':
+    'The app will lock every time it opens, and after 30 seconds away from it. If you are not recognised, the passcode of the phone opens it. On Android, screenshots are blocked too.',
+  'settings.lockOn': 'Turn on the lock',
+  'settings.lockOff': 'Turn off the lock',
+  'settings.lock.cancelled': 'You cancelled, so nothing changed.',
+  'settings.lock.failed': 'You were not recognised, so nothing changed. You can try again.',
+  'settings.lock.unavailable':
+    'This phone cannot recognise you right now. Set up face or fingerprint in the settings of the phone, and allow the app to use it.',
+  'lock.title': 'The app is locked',
+  'lock.text': 'Once you are recognised, you will return to where you were.',
+  'lock.open': 'Unlock',
+  'lock.cancelled': 'You cancelled. You can try again.',
+  'lock.failed': 'You were not recognised. Try again, or use the passcode of the phone.',
+  'lock.unavailable':
+    'This phone has no face, fingerprint or passcode right now. Set one up in the settings of the phone, and try again.',
+  'lock.signOutText':
+    'No way to unlock? You can sign out and sign in again with a code by email. The lock will turn off, and an item that was not saved will be deleted.',
   'settings.account': 'My account',
   'settings.export': 'Download my data',
   'settings.signOutEverywhere': 'Sign out of all devices',
