@@ -165,7 +165,7 @@ export const en: Record<keyof typeof he, string> = {
     'When something breaks, a technical report is sent. Email addresses and other personal details are removed from it first.',
   'privacy.device.title': 'What is kept on your device',
   'privacy.device.text':
-    'Your sign-in, display choices, and text that you typed and did not save yet. The website uses cookies only for sign-in, language and the design theme. There are no advertising cookies.',
+    'Your sign-in, display choices, the choice to lock the app, and text that you typed and did not save yet. Your face and fingerprint stay with the phone and never reach us. The website uses cookies only for sign-in, language and the design theme. There are no advertising cookies.',
   'privacy.not.title': 'What we do not do',
   'privacy.not.text':
     'Your data is not sold, is not used for advertising, and you are not tracked in other apps or websites. Location, contacts and payment details are not collected.',
