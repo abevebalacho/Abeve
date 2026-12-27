@@ -1,5 +1,6 @@
 import { directionOf } from '@repo/shared';
 import { Loading, Message, spacing, useReducedMotion, useTheme } from '@repo/ui/native';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
@@ -22,8 +23,8 @@ import {
   updaterFor,
 } from '@/lib/platform';
 import { preferences } from '@/lib/preferences-store';
-import { services } from '@/lib/services';
-import { forgetDraftsOfGuests, storage } from '@/lib/storage';
+import { forgetPerson, keptData, services, setActive } from '@/lib/services';
+import { storage } from '@/lib/storage';
 import { PreferencesProvider, usePreferences } from '@/preferences';
 import { SessionProvider, useSession } from '@/session';
 
@@ -84,10 +85,13 @@ export default function RootLayout() {
           auth={services.auth}
           notifications={services.notifications}
           onAppActive={onAppActive}
-          onGuest={forgetDraftsOfGuests}
-          setActive={services.setActive}
+          onGuest={forgetPerson}
+          onUser={keptData.open}
+          setActive={setActive}
         >
-          <Screens />
+          <QueryClientProvider client={keptData.client}>
+            <Screens />
+          </QueryClientProvider>
         </SessionProvider>
       </ConnectionProvider>
     </PreferencesProvider>

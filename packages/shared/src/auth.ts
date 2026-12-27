@@ -43,7 +43,13 @@ export class AuthProblemError extends Error {
 
 /** The only way apps reach accounts. Who may see which data is decided by the database, not here. */
 export interface AuthService {
+  /** Fails with `offline` when there is a session here, and the server could not renew it. */
   currentUser(): Promise<SignedInUser | null>;
+  /**
+   * Whose session is on this device, without asking the server. It may already be closed there, so use it
+   * only to show what this device keeps for that person.
+   */
+  rememberedUser(): Promise<SignedInUser | null>;
   /** Asks the server if this session is still open. Another device may have closed it. */
   checkSession(): Promise<void>;
   /** Returns a function that stops listening. */

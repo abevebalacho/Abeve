@@ -109,9 +109,11 @@ function Fields() {
   const { t, locale } = usePreferences();
   const [name, setName] = useState('');
   const [day, setDay] = useState('');
+  const [search, setSearch] = useState('');
   return (
     <Part title={t('design.fields')}>
       <Field label={t('design.name')} onChangeText={setName} value={name} />
+      <Field kind="search" label={t('items.search')} onChangeText={setSearch} value={search} />
       <Field label={t('design.wrong')} problem={t('design.problem')} value="" />
       <DateField
         closeLabel={t('action.close')}

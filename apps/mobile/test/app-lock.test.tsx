@@ -1,4 +1,11 @@
-import { appLockKey, LOCK_AFTER_MS, type UnlockResult } from '@repo/shared';
+import {
+  appLockKey,
+  createMemoryAuthService,
+  createMemoryUserSettings,
+  LOCK_AFTER_MS,
+  type AuthService,
+  type UnlockResult,
+} from '@repo/shared';
 import { ConfirmDialog } from '@repo/ui/native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BackHandler, Text } from 'react-native';
@@ -6,6 +13,8 @@ import { AppLockProvider } from '@/app-lock';
 import { AppLockSettings } from '@/app-lock-settings';
 import type { TextStorage } from '@/lib/chunked-storage';
 import type { DeviceLock } from '@/lib/device-lock.types';
+import { createKeptData, KEPT_DATA, settingsKey } from '@/lib/kept-data';
+import { SessionProvider, useSession } from '@/session';
 import { itemDraftKey } from '@/use-draft';
 import appConfig from '../app.json';
 import { fakeStorage, renderScreen } from './support';
@@ -369,6 +378,49 @@ describe('signing out of a locked app', () => {
       expect(storage.entries.size).toBe(0);
     });
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes what the device keeps of the account, like every way out', async () => {
+    const storage = fakeStorage();
+    const auth = createMemoryAuthService({ signedInAs: 'a@example.com' });
+    const userId = (await auth.currentUser())?.id ?? '';
+    const kept = createKeptData(storage);
+    await kept.open(userId);
+    kept.client.setQueryData(settingsKey(userId), await createMemoryUserSettings().get());
+    storage.entries.set(appLockKey(userId), 'on');
+    expect(storage.entries.has(KEPT_DATA)).toBe(true);
+
+    const device = fakeDevice();
+    const onAppActive = () => () => undefined;
+    const setActive = () => undefined;
+    const onGuest = () => void kept.clear();
+    function Locked({ of }: { of: AuthService }) {
+      const { user } = useSession();
+      return (
+        <AppLockProvider auth={of} device={device} storage={storage} userId={user?.id ?? null}>
+          <Text>{user === null ? 'אף אחד' : 'משהו פרטי'}</Text>
+        </AppLockProvider>
+      );
+    }
+    await renderScreen(
+      <SessionProvider
+        auth={auth}
+        notifications={null}
+        onAppActive={onAppActive}
+        onGuest={onGuest}
+        onUser={kept.open}
+        setActive={setActive}
+      >
+        <Locked of={auth} />
+      </SessionProvider>,
+    );
+    await screen.findByText(/הזיהוי בוטל/);
+    await press('יציאה');
+    expect(await screen.findByText('אף אחד')).toBeTruthy();
+    await waitFor(() => {
+      expect(storage.entries.size).toBe(0);
+    });
+    expect(kept.client.getQueryData(settingsKey(userId))).toBeUndefined();
   });
 
   it('keeps the lock when it did not work, and says so', async () => {

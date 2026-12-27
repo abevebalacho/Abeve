@@ -8,6 +8,7 @@ type FormAttributes = Pick<
 
 const KINDS = {
   text: { type: 'text' },
+  search: { type: 'search', autoComplete: 'off', enterKeyHint: 'search' },
   email: { type: 'email', autoComplete: 'email', dir: 'ltr' },
   code: { type: 'text', autoComplete: 'one-time-code', inputMode: 'numeric', dir: 'ltr' },
 } as const;

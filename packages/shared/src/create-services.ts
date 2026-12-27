@@ -61,15 +61,22 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     };
   }
   const { url, publishableKey } = config.supabase;
+  // The same name the client chooses by itself, so nobody is signed out by an update.
+  const storageKey = `sb-${new URL(url).hostname.split('.')[0] ?? ''}-auth-token`;
   const client = createClient<Database>(url, publishableKey, {
     auth: {
+      storageKey,
       flowType: 'pkce',
       detectSessionInUrl: platform.returnsToPage,
       ...(platform.sessionStorage && { storage: platform.sessionStorage }),
     },
   });
   return {
-    auth: createSupabaseAuthService(client, platform),
+    auth: createSupabaseAuthService(client, platform, async () =>
+      platform.sessionStorage
+        ? platform.sessionStorage.getItem(storageKey)
+        : globalThis.localStorage.getItem(storageKey),
+    ),
     items: createItemRepository(client),
     settings: createSupabaseUserSettings(client),
     flags: createFeatureFlags(client),

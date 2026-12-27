@@ -7,6 +7,14 @@ import { spacing, touchSize } from './tokens';
 
 const KINDS: Record<NonNullable<FieldProps['kind']>, TextInputProps> = {
   text: {},
+  search: {
+    autoComplete: 'off',
+    // A name in the list is searched as it was typed.
+    autoCorrect: false,
+    clearButtonMode: 'while-editing',
+    inputMode: 'search',
+    returnKeyType: 'search',
+  },
   email: { autoCapitalize: 'none', autoComplete: 'email', autoCorrect: false, inputMode: 'email' },
   code: {
     autoComplete: 'one-time-code',
@@ -46,7 +54,7 @@ export function Field({
             color: colors.text,
             fontSize: fontSize.body,
             // An address or a code is written from left to right in every language.
-            writingDirection: kind === 'text' ? direction : 'ltr',
+            writingDirection: kind === 'text' || kind === 'search' ? direction : 'ltr',
           },
         ]}
         value={value}

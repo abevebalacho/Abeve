@@ -1,4 +1,10 @@
-import { isAuthError, type SupabaseClient, type User } from '@supabase/supabase-js';
+import {
+  isAuthError,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
+import { z } from 'zod';
 import {
   accountExportSchema,
   AuthProblemError,
@@ -38,9 +44,13 @@ function throwIf(error: unknown): void {
 const toUser = (user: User | undefined): SignedInUser | null =>
   user === undefined ? null : { id: user.id, email: user.email ?? '' };
 
+const storedSessionSchema = z.object({ user: z.object({ id: z.uuid(), email: z.string() }) });
+
+/** `readSession` returns the session exactly as the client keeps it on this device. */
 export function createSupabaseAuthService(
   client: SupabaseClient<Database>,
   page: SignInPage,
+  readSession: () => Promise<string | null> = () => Promise.resolve(null),
 ): AuthService {
   const { auth } = client;
   const signOut = async (scope: 'local' | 'global') => {
@@ -50,7 +60,20 @@ export function createSupabaseAuthService(
 
   return {
     // Read from this device, only to choose a screen. The database checks the token on every request.
-    currentUser: async () => toUser((await auth.getSession()).data.session?.user),
+    currentUser: async () => {
+      const { data, error } = await auth.getSession();
+      // Not signed out: the session is still here, and the client tries again by itself.
+      if (isAuthRetryableFetchError(error)) throw new AuthProblemError('offline', { cause: error });
+      return toUser(data.session?.user);
+    },
+    rememberedUser: async () => {
+      try {
+        const { user } = storedSessionSchema.parse(JSON.parse((await readSession()) ?? 'null'));
+        return { id: user.id, email: user.email };
+      } catch {
+        return null;
+      }
+    },
     checkSession: async () => {
       if ((await auth.getSession()).data.session === null) return;
       const { error } = await auth.getUser();
@@ -63,7 +86,9 @@ export function createSupabaseAuthService(
       }
     },
     onChange: (listener) => {
-      const { data } = auth.onAuthStateChange((_event, session) => {
+      const { data } = auth.onAuthStateChange((event, session) => {
+        // The first event is also empty when the session could not be renewed. `currentUser` knows why.
+        if (event === 'INITIAL_SESSION' && session === null) return;
         listener(toUser(session?.user));
       });
       return () => {

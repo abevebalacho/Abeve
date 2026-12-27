@@ -172,6 +172,22 @@ it('a list shows its entries, or says that it is empty', async () => {
   expect(screen.getByText('Nothing here')).toBeTruthy();
 });
 
+it('a list has a place for more, and a search field does not correct what is typed', async () => {
+  await show(
+    <List
+      empty={null}
+      entries={['a']}
+      footer={<AppText>More</AppText>}
+      header={<Field kind="search" label="Search" value="" />}
+      keyOf={(entry) => entry}
+      renderEntry={(entry) => <AppText>{entry}</AppText>}
+    />,
+  );
+  expect(screen.getByText('More')).toBeTruthy();
+  const search = screen.getByLabelText('Search');
+  expect(search.props).toMatchObject({ returnKeyType: 'search', autoCorrect: false });
+});
+
 it('a dialog asks before it acts, and does not close in the middle', async () => {
   const [onConfirm, onCancel] = [jest.fn(), jest.fn()];
   const dialog = (isBusy: boolean) => (
