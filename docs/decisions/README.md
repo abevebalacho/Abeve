@@ -13,6 +13,8 @@
 | [07](07-testing.md) | בדיקות | Vitest, Jest, Playwright, PGlite | 0 |
 | [08](08-content-security-policy.md) | קוד זר בעמוד | CSP עם מספר לכל עמוד | 0 |
 | [09](09-passkeys.md) | כניסה עם Passkey | לא עכשיו | 0 |
+| [10](10-design.md) | עיצוב | רכיבים שלנו, גופנים ו-Phosphor בריפו | 0 |
+| [11](11-kept-data.md) | נתונים שמוצגים מיד | TanStack Query, בלי מסד בטלפון | 0 |
 
 ## איך נבדק כל נתון
 

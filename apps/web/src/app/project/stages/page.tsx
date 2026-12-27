@@ -48,6 +48,8 @@ async function StageRow({ stage }: { stage: Stage }) {
           </p>
         )}
       </Hebrew>
+      {/* The goal comes from this document too, so its source is not hidden with the details. */}
+      {work && <SourceLine of={work.source} />}
       {work ? (
         <details>
           <summary>{t('stages.details')}</summary>
@@ -63,7 +65,6 @@ async function StageRow({ stage }: { stage: Stage }) {
           <Hebrew>
             <Blocks of={work.unchecked} />
           </Hebrew>
-          <SourceLine of={work.source} />
         </details>
       ) : (
         <p className="quiet">{t('stages.notStarted')}</p>
@@ -73,7 +74,10 @@ async function StageRow({ stage }: { stage: Stage }) {
           <Link href={`/learn/${work.lesson}`} prefetch={false}>
             {t('stages.lesson')}
           </Link>
-          {' · '}
+        </p>
+      )}
+      {work && (
+        <p>
           {request ? (
             <SmartLink href={request.url}>
               <Hebrew inline>{request.label}</Hebrew>

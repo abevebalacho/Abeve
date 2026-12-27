@@ -61,6 +61,10 @@ const PAGES = {
     const page = await import('../src/app/project/control/page');
     return { open: () => page.default(), title: page.generateMetadata };
   },
+  design: async () => {
+    const page = await import('../src/app/project/design/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
   lessons: async () => {
     const page = await import('../src/app/learn/page');
     return { open: () => page.default(), title: page.generateMetadata };
@@ -91,8 +95,17 @@ const ACTION_INPUTS = {
   setSwitch: { ...SEEN, enabled: true },
   setSetting: { ...SEEN, typed: 'x' },
   retryJob: USER_ID,
+  chooseLook: 'bold',
 };
 const ACTION_LIST = Object.entries(ACTION_INPUTS) as [keyof typeof ACTION_INPUTS, unknown][];
+/** Every file with actions that need an admin, also one that is added later. */
+const ACTION_FILES = import.meta.glob<Record<string, (input: unknown) => Promise<unknown>>>(
+  '../src/app/{dashboard,project,learn}/**/actions.ts',
+);
+async function loadActions() {
+  const files = await Promise.all(Object.values(ACTION_FILES).map((load) => load()));
+  return files.flatMap((file) => Object.entries(file));
+}
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 
 beforeEach(() => {
@@ -123,8 +136,8 @@ describe.each(['staging', 'production'])('without a session in %s', (appEnv) => 
   });
 
   it.each(ACTION_LIST)('the action %s is not found', async (name, input) => {
-    const actions = await import('../src/app/dashboard/actions');
-    await expect(actions[name](input)).rejects.toThrow(NOT_FOUND);
+    const action = Object.fromEntries(await loadActions())[name];
+    await expect(action?.(input)).rejects.toThrow(NOT_FOUND);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
@@ -136,8 +149,8 @@ it('every page that needs an admin is tested here', () => {
 
 it('every action that exists is tested here', async () => {
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'production');
-  const actions = await import('../src/app/dashboard/actions');
-  expect(Object.keys(actions).sort()).toEqual(Object.keys(ACTION_INPUTS).sort());
+  const names = (await loadActions()).map(([name]) => name);
+  expect(names.sort()).toEqual(Object.keys(ACTION_INPUTS).sort());
 });
 
 describe('with a session', () => {
@@ -169,7 +182,7 @@ describe('with a session', () => {
   ])('everything stays closed when %s', async (_name, isAdmin) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fetchSpy.mockImplementation(() => Promise.resolve(isAdmin()));
-    const actions = await import('../src/app/dashboard/actions');
+    const actions = Object.fromEntries(await loadActions());
     const attempts = [
       ...PAGE_LIST.map(
         ([, load]) =>
@@ -179,7 +192,7 @@ describe('with a session', () => {
       ...ACTION_LIST.map(
         ([name, input]) =>
           () =>
-            actions[name](input),
+            actions[name]?.(input),
       ),
     ];
     for (const attempt of attempts) {

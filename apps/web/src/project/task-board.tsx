@@ -58,8 +58,6 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
   }, [asked]);
 
   const fits = ({ number, state, iphone, isReady }: TaskEntry) => {
-    // A link leads to a task also when the filter hides it, for example one that is done.
-    if (String(number) === asked) return true;
     if (phone !== '' && iphone !== 'yes') return false;
     if (show === 'done') return state === 'done';
     if (state === 'done') return false;
@@ -67,7 +65,9 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
     if (show === 'open') return true;
     return isReady === (show === 'ready');
   };
-  const shown = entries.filter(fits);
+  const isAsked = ({ number }: TaskEntry) => String(number) === asked;
+  // A link leads to a task also when the filter hides it, for example one that is done. It is not counted.
+  const shown = entries.filter((entry) => isAsked(entry) || fits(entry));
   const groups = [...new Set(shown.map(({ group }) => group))];
 
   return (
@@ -96,7 +96,7 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
         />
       </div>
       <p className="quiet" role="status">
-        {t('tasks.found', { total: shown.length })}
+        {t('tasks.found', { total: entries.filter(fits).length })}
       </p>
       {shown.length === 0 && (
         <EmptyState text={t('tasks.empty')}>
@@ -120,7 +120,7 @@ export function TaskBoard({ entries }: { entries: readonly TaskEntry[] }) {
               .map((entry) => (
                 <TaskRow
                   entry={entry}
-                  isAsked={String(entry.number) === asked}
+                  isAsked={isAsked(entry)}
                   key={entry.number}
                   mark={markOf(entry.number)}
                 />

@@ -24,6 +24,7 @@ const PAGES = [
   ['/project/stages', 'project-stages'],
   ['/project/tasks', 'project-tasks'],
   ['/project/control', 'project-control'],
+  ['/project/design', 'project-design-precise'],
   ['/learn', 'learn'],
   ['/learn/website', 'learn-lesson'],
   ['/learn/map', 'learn-map'],
@@ -91,10 +92,11 @@ test('every stage is there, with what was checked and where to read more', async
       await expect(stage).toContainText('העבודה עוד לא התחילה');
       continue;
     }
-    await stage.getByText('מה נבנה ומה נבדק').click();
-    await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
+    // The goal is from this document, so its source is seen before anything is opened.
     const file = `docs/learn/${number.padStart(2, '0')}.md`;
     await expect(stage.getByText(`מקור: ${put(file)}`)).toBeVisible();
+    await stage.getByText('מה נבנה ומה נבדק').click();
+    await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
     const lesson = await stage.getByRole('link', { name: 'לשיעור' }).getAttribute('href');
     expect((await request.get(lesson ?? '')).status(), lesson ?? '').toBe(200);
   }
@@ -145,6 +147,10 @@ test('a link to a task that is done shows it, until the filter is changed', asyn
     .click();
   await expect(task(page, '1')).toBeInViewport();
   await expect(task(page, '1')).toContainText('בוצעה');
+  // The number is of what the filter shows, without the task that the link added.
+  await expect(page.getByRole('status').filter({ hasText: 'מוצגות' })).toHaveText(
+    `מוצגות: ${put(open.length)}`,
+  );
   await page.getByLabel('מה להציג').selectOption({ label: 'אפשר לעשות עכשיו' });
   await expect(task(page, '1')).toHaveCount(0);
 });
@@ -343,3 +349,106 @@ for (const locale of ['he', 'en'] as const) {
     await expectAccessible(page, { name: 'learn-glossary-empty' });
   });
 }
+
+for (const locale of ['he', 'en'] as const) {
+  test(`every look works on the design page and on real pages, ${locale}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    test.slow();
+    await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
+    const isHebrew = locale === 'he';
+    const label = (name: string) => `${isHebrew ? 'ערכת עיצוב' : 'Design theme'}: ${put(name)}`;
+    let last = isHebrew ? 'מדויק' : 'Precise';
+    for (const [look, name, font] of [
+      ['bold', isHebrew ? 'נועז' : 'Bold', 'Karantina'],
+      ['friendly', isHebrew ? 'ידידותי' : 'Friendly', 'Fredoka'],
+    ] as const) {
+      await page.goto('/project/design');
+      await button(page, label(last)).click();
+      await page.getByRole('menuitemradio', { name, exact: true }).click();
+      await expect(button(page, label(name))).toBeVisible();
+      last = name;
+      await expect(page.locator('html')).toHaveAttribute('data-look', look);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', RegExp(font));
+      await expectAccessible(page, { name: `project-design-${look}` });
+      for (const [path, picture] of [
+        ['/project', 'project'],
+        ['/project/tasks', 'project-tasks'],
+        ['/dashboard/users', 'dashboard-users'],
+      ] as const) {
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('data-look', look);
+        await expectAccessible(page, { name: `${picture}-${look}`, desktop: true });
+      }
+    }
+  });
+}
+
+test('a look that does not exist changes nothing', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'look', value: '"><script>', url: baseURL ?? '' }]);
+  await page.goto('/project/design');
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'precise');
+});
+
+test('the menu, the tabs and the windows work with a keyboard', async ({ page }) => {
+  await page.goto('/project/design');
+  await button(page, 'תפריט פעולות').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem').last()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(button(page, 'תפריט פעולות')).toBeFocused();
+
+  await page.getByRole('tab').first().focus();
+  // From right to left, the next one is on the left.
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab').nth(1)).toBeFocused();
+
+  for (const [name, role] of [
+    ['פתיחת חלון נשלף', 'dialog'],
+    ['פתיחת חלון אישור', 'alertdialog'],
+  ] as const) {
+    await button(page, name).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole(role)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole(role)).toHaveCount(0);
+    await expect(button(page, name)).toBeFocused();
+  }
+});
+
+test('a window moves only for someone who did not ask for less movement', async ({ page }) => {
+  await page.goto('/project/design');
+  for (const [reducedMotion, times] of [
+    ['reduce', ['0s']],
+    ['no-preference', ['0.18s', '0.18s']],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion });
+    for (const [name, role] of [
+      ['פתיחת חלון נשלף', 'dialog'],
+      ['פתיחת חלון אישור', 'alertdialog'],
+    ] as const) {
+      await button(page, name).click();
+      await expect(page.getByRole(role)).toHaveCSS('transition-duration', times.join(', '));
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole(role)).toHaveCount(0);
+    }
+  }
+});
+
+test('a press on the button of an open menu closes it', async ({ page }) => {
+  await page.goto('/project/design');
+  const menu = page.getByRole('menu');
+  await button(page, 'תפריט פעולות').click();
+  await expect(menu).toBeVisible();
+  await button(page, 'תפריט פעולות').click();
+  await expect(menu).toHaveCount(0);
+  await button(page, 'תפריט פעולות').click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(menu).toHaveCount(0);
+});

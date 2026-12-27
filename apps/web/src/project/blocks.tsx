@@ -80,7 +80,7 @@ export function Blocks({ of: blocks }: { of: readonly Block[] }) {
 function Rows({ block: { header, rows } }: { block: Extract<Block, { kind: 'table' }> }) {
   if (header.length <= 2) {
     return (
-      <table>
+      <table className="ui-table">
         <thead>
           <tr>
             {header.map((cell, i) => (

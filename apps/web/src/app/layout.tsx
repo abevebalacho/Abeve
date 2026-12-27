@@ -5,9 +5,11 @@ import type { ReactNode } from 'react';
 import { config, telemetryConfig } from '@/env';
 import { LanguageProvider } from '@/language';
 import { ProblemReports } from '@/problem-reports';
+import { getLook } from '@/look';
 import { getLocale, getTranslate } from '@/server/locale';
 import { loadSwitches } from '@/server/telemetry';
 import { chooseLocale } from './language-actions';
+import '@repo/ui/styles.css';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +24,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const switches =
     telemetryConfig.sentry === null ? { problems: false, usage: false } : await loadSwitches();
   return (
-    <html lang={locale} dir={directionOf(locale)}>
+    <html data-look={await getLook()} dir={directionOf(locale)} lang={locale}>
       <body>
         <style href="theme" precedence="default">
           {themeCss}
@@ -31,7 +33,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <form action={chooseLocale}>
             {LOCALES.filter((other) => other !== locale).map((other) => (
               <span key={other} lang={other}>
-                <Button label={LOCALE_NAMES[other]} name="locale" type="submit" value={other} />
+                <Button
+                  kind="quiet"
+                  label={LOCALE_NAMES[other]}
+                  name="locale"
+                  type="submit"
+                  value={other}
+                />
               </span>
             ))}
           </form>

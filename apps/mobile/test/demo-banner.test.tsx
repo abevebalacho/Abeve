@@ -26,9 +26,9 @@ beforeEach(() => {
 });
 
 it.each([
-  ['demo', '/', 'Items', 1],
+  ['demo', '/', 'פריטים', 1],
   ['demo', '/settings', 'הגדרות', 1],
-  ['development', '/', 'Items', 0],
+  ['development', '/', 'פריטים', 0],
 ])('in %s the screen %s says that it is a demo', async (appEnv, path, title, count) => {
   mockConfig.appEnv = appEnv;
   await renderRouter('./src/app', { initialUrl: path });
