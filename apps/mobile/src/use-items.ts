@@ -40,6 +40,12 @@ export function useItems(
   const wanted = typed.trim().slice(0, ITEM_TITLE_MAX);
   const search = useSettled(wanted);
 
+  /** What a search finds in the list that is already here. */
+  const matchesHere = () =>
+    (client.getQueryData<ItemPages>(itemsKey(userId))?.pages ?? [])
+      .flatMap((page) => page.items)
+      .filter(having(search));
+
   const query = useInfiniteQuery({
     queryKey: itemsKey(userId, search),
     queryFn: ({ pageParam }) =>
@@ -48,12 +54,10 @@ export function useItems(
     getNextPageParam: ({ items, hasMore }) => (hasMore ? items.at(-1) : undefined),
     // Results of a search are not needed after it.
     ...(search !== '' && { gcTime: 0 }),
-    placeholderData: () => {
-      if (search === '') return undefined;
-      const all = client.getQueryData<ItemPages>(itemsKey(userId))?.pages ?? [];
-      const items = all.flatMap((page) => page.items).filter(having(search));
-      return { pages: [{ items, hasMore: false }], pageParams: [null] };
-    },
+    placeholderData: () =>
+      search === ''
+        ? undefined
+        : { pages: [{ items: matchesHere(), hasMore: false }], pageParams: [null] },
   });
   const { data, isFetching, isFetchingNextPage, isFetchNextPageError, isError, refetch } = query;
 
@@ -62,7 +66,8 @@ export function useItems(
     void refetch({ cancelRefetch: false });
   }, [refetch, visit, reconnects]);
 
-  const loaded = data?.pages.flatMap((page) => page.items) ?? [];
+  // A search that failed has no data, and what was already shown stays.
+  const loaded = data?.pages.flatMap((page) => page.items) ?? (search === '' ? [] : matchesHere());
   const isWaiting =
     data === undefined || query.isPlaceholderData || (isError && !isFetchNextPageError);
   const status: 'loading' | 'ready' | 'failed' = !isWaiting
