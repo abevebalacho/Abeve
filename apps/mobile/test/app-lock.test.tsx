@@ -321,6 +321,30 @@ describe('leaving the app and coming back', () => {
     },
   );
 
+  it('locks after a long time also when the answer came after the person left', async () => {
+    const device = await openLocked();
+    await device.leave();
+    now += LOCK_AFTER_MS;
+    let reply: (result: UnlockResult) => void = () => undefined;
+    device.ask.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          reply = resolve;
+        }),
+    );
+    await device.comeBack();
+    await device.leave();
+    await act(async () => {
+      reply('unlocked');
+      await Promise.resolve();
+    });
+    now += LOCK_AFTER_MS;
+    await device.comeBack();
+    await locked();
+    expect(isPrivateShown()).toBe(false);
+    expect(device.ask).toHaveBeenCalledTimes(3);
+  });
+
   it('the back button leaves the app, and does not move the screens under the lock', async () => {
     const listen = jest
       .spyOn(BackHandler, 'addEventListener')

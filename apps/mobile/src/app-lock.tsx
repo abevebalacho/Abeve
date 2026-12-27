@@ -14,6 +14,7 @@ import {
   Loading,
   Message,
   spacing,
+  useCovered,
   useTheme,
 } from '@repo/ui/native';
 import {
@@ -21,6 +22,7 @@ import {
   use,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -45,6 +47,29 @@ interface AppLock {
 const AppLockContext = createContext<AppLock | null>(null);
 /** `null` for a guest, and where there is no lock. */
 export const useAppLock = () => use(AppLockContext);
+
+/**
+ * Waits until the person sees the screen. For something of the phone that opens above the app after
+ * a wait, such as sharing a file: by then the app may be locked, and the lock cannot cover it.
+ */
+export function useWhenShown() {
+  const isCovered = useCovered();
+  const isCoveredNow = useRef(isCovered);
+  const waiting = useRef<(() => void)[]>([]);
+  useLayoutEffect(() => {
+    isCoveredNow.current = isCovered;
+    if (isCovered) return;
+    for (const go of waiting.current.splice(0)) go();
+  }, [isCovered]);
+  return useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        if (isCoveredNow.current) waiting.current.push(resolve);
+        else resolve();
+      }),
+    [],
+  );
+}
 
 interface State {
   /** The answers below belong to this person only. */
@@ -138,8 +163,12 @@ export function AppLockProvider({ device, auth, storage, userId, children }: App
       setIsAsking(true);
       try {
         const result = await device.ask({ reason: t(reason), cancel: t('action.cancel') });
-        // Whoever was away was recognised right now.
-        if (result === 'unlocked') leftAt.current = null;
+        // Recognised right now, so the time away starts again. It does not end: the answer may
+        // arrive after the person left.
+        if (result === 'unlocked') {
+          if (leftAt.current !== null) leftAt.current = Date.now();
+          leftWhileAsking.current = false;
+        }
         return result;
       } catch (error) {
         reportProblem('Asking the phone who the person is failed', error);
