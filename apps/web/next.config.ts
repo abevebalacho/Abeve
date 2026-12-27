@@ -22,7 +22,17 @@ const config: NextConfig = {
   // The project site shows the documents in `docs`. They are read as text, during the build.
   turbopack: { rules: { '*.md': { type: 'raw' } } },
   transpilePackages: ['@repo/server', '@repo/shared', '@repo/ui'],
-  headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
+  headers: () =>
+    Promise.resolve([
+      { source: '/:path*', headers: securityHeaders },
+      // The API has no pages, so nothing in its answers may run. The policy of a page is in `proxy.ts`.
+      {
+        source: '/api/:path+',
+        headers: [
+          { key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" },
+        ],
+      },
+    ]),
 };
 
 export default config;

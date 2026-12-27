@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from '../accessibility';
+import { watchBlocked } from '../policy';
 import { asOwner, callApi, codeFrom, newEmail, signInByApi } from './local';
 import { authenticatorCode, signIn, signInAsAdmin } from './web';
 
@@ -172,6 +173,7 @@ for (const locale of ['he', 'en'] as const) {
     baseURL,
   }) => {
     test.slow();
+    const blockedByPolicy = await watchBlocked(page);
     const say = (hebrew: string, english: string) => (locale === 'he' ? hebrew : english);
     await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
     const email = newEmail();
@@ -248,5 +250,6 @@ for (const locale of ['he', 'en'] as const) {
     await button(page, say('כניסה', 'Sign in')).click();
     await expect(page.getByRole('alert').filter({ hasText: say('חסום', 'blocked') })).toBeVisible();
     await expectAccessible(page, { name: 'web-blocked' });
+    expect(blockedByPolicy).toEqual([]);
   });
 }

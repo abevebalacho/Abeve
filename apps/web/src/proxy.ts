@@ -50,5 +50,5 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
 export const config = {
   // Every page, also one that does not exist. Not the API, which has no pages, and not the built files.
-  matcher: ['/((?!api/|_next/static/|_next/image).*)'],
+  matcher: ['/((?!api/|_next/static/|_next/image$).*)'],
 };

@@ -17,7 +17,7 @@
 | 5 | אפליקציה שכבר מותקנת ממשיכה לעבוד. הקריאה הישנה לא השתנתה | הבדיקות הקיימות ב-`e2e/stack` |
 | 6 | לכל אדם עד 1,000 פריטים. המסד אוכף, גם כשבקשות מגיעות באותו רגע | `supabase/tests/limits.test.ts`, ‏`e2e/stack/web-background.spec.ts` |
 | 7 | לכל אדם עד 20 מכשירים. מכשיר חדש תופס את המקום של זה שלא נראה הכי הרבה זמן | אותן בדיקות |
-| 8 | לכל עמוד באתר יש Content-Security-Policy, חוץ מהודעת "לא נמצא" בכתובות של שירותי הרקע (`/api`), שאין בה תוכן של אף אחד. קוד שהוזרק לעמוד לא רץ, והעמודים עצמם עובדים | `e2e/web-security.spec.ts`, ‏`apps/web/test/content-security-policy.test.ts`, ‏`e2e/stack` |
+| 8 | לכל עמוד באתר יש Content-Security-Policy. בכתובות של שירותי הרקע (`/api`), שאין בהן עמודים, שום קוד לא יכול לרוץ. קוד שהוזרק לעמוד לא רץ, והעמודים עצמם עובדים | `e2e/web-security.spec.ts`, ‏`apps/web/test/content-security-policy.test.ts`, ‏`e2e/stack` |
 | 9 | חסימת רובוטים בכניסה מוכנה וכבויה. כשהיא דולקת, בקשת קוד בלי הוכחה נדחית ולא יוצא מייל. מי שכבר מחובר לא נפגע | `e2e/stack/web-captcha.spec.ts`, ‏`packages/shared/src/auth.test.ts` |
 | 10 | ההחלטות על CSP ועל Passkey כתובות, עם מקור | [CSP](../decisions/08-content-security-policy.md), [Passkey](../decisions/09-passkeys.md) |
 

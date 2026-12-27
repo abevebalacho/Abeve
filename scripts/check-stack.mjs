@@ -21,7 +21,7 @@ const limitedSignInUrl = await startSignIn('foundation_sign_in_limits', 54390, {
  * And a third one that blocks robots, as after task 21 in docs/HUMAN-TASKS.md. LOCAL SUBSTITUTE: the
  * secret is not real, so tests never send it a proof. It would ask the service outside.
  */
-const captchaSignInUrl = await startSignIn('foundation_sign_in_captcha', 54391, {
+const captchaSignInUrl = await startSignIn('foundation_sign_in_captcha', 54392, {
   GOTRUE_SECURITY_CAPTCHA_ENABLED: 'true',
   GOTRUE_SECURITY_CAPTCHA_PROVIDER: 'turnstile',
   GOTRUE_SECURITY_CAPTCHA_SECRET: 'not-a-real-secret',
