@@ -91,10 +91,11 @@ test('every stage is there, with what was checked and where to read more', async
       await expect(stage).toContainText('העבודה עוד לא התחילה');
       continue;
     }
-    await stage.getByText('מה נבנה ומה נבדק').click();
-    await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
+    // The goal is from this document, so its source is seen before anything is opened.
     const file = `docs/learn/${number.padStart(2, '0')}.md`;
     await expect(stage.getByText(`מקור: ${put(file)}`)).toBeVisible();
+    await stage.getByText('מה נבנה ומה נבדק').click();
+    await expect(stage.getByRole('heading', { name: 'מה לא נבדק' })).toBeVisible();
     const lesson = await stage.getByRole('link', { name: 'לשיעור' }).getAttribute('href');
     expect((await request.get(lesson ?? '')).status(), lesson ?? '').toBe(200);
   }
@@ -145,6 +146,10 @@ test('a link to a task that is done shows it, until the filter is changed', asyn
     .click();
   await expect(task(page, '1')).toBeInViewport();
   await expect(task(page, '1')).toContainText('בוצעה');
+  // The number is of what the filter shows, without the task that the link added.
+  await expect(page.getByRole('status').filter({ hasText: 'מוצגות' })).toHaveText(
+    `מוצגות: ${put(open.length)}`,
+  );
   await page.getByLabel('מה להציג').selectOption({ label: 'אפשר לעשות עכשיו' });
   await expect(task(page, '1')).toHaveCount(0);
 });

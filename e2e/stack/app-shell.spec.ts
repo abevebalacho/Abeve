@@ -63,7 +63,7 @@ test('without internet nothing that was typed is lost, and it is saved once', as
   await openApp(page);
   await signIn(page, newEmail(), 1);
   const { token } = await sessionOf(page);
-  await button(page, 'Item חדש').click();
+  await button(page, 'פריט חדש').click();
   const name = page.getByLabel('שם', { exact: true });
   await name.fill('בלי אינטרנט');
 
@@ -86,7 +86,7 @@ test('without internet nothing that was typed is lost, and it is saved once', as
   await button(page, 'שמירה').click();
   await expect(page.getByText(/לא נשמר/)).toBeVisible();
   await button(page, 'ניסיון נוסף').click();
-  await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'פריטים' })).toBeVisible();
   await expect(page.getByText('בלי אינטרנט')).toBeVisible();
   expect(lost).toBe(1);
   expect((await callApi('/rest/v1/items?select=title', { token })).body).toEqual([
@@ -100,7 +100,7 @@ test('a list that failed loads by itself when the internet comes back', async ({
 }) => {
   await openApp(page);
   await signIn(page, newEmail(), 1);
-  await expect(page.getByText('אין עדיין Items.')).toBeVisible();
+  await expect(page.getByText('אין עדיין פריטים.')).toBeVisible();
   const { token } = await sessionOf(page);
   await callApi('/rest/v1/items', { method: 'POST', token, body: { title: 'הגיע אחר כך' } });
   await context.setOffline(true);

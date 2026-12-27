@@ -21,7 +21,7 @@ it('shows items and marks sample data', async () => {
 
 it('explains an empty list', async () => {
   await show(createMemoryItemRepository());
-  expect(await screen.findByText('אין עדיין Items.')).toBeTruthy();
+  expect(await screen.findByText('אין עדיין פריטים.')).toBeTruthy();
   expect(screen.queryByText(/נתונים זמניים/)).toBeNull();
 });
 
@@ -42,7 +42,7 @@ describe('when loading fails', () => {
     await show(repository);
     expect(await screen.findByText('לא הצלחנו לטעון את הנתונים.')).toBeTruthy();
     // An error is not an empty list.
-    expect(screen.queryByText('אין עדיין Items.')).toBeNull();
+    expect(screen.queryByText('אין עדיין פריטים.')).toBeNull();
     expect(log).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByRole('button', { name: 'ניסיון נוסף' }));

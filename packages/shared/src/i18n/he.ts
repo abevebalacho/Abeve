@@ -25,7 +25,7 @@ export const he = {
   'offline.banner': 'אין חיבור לאינטרנט. מה שהקלדת נשמר בטלפון.',
 
   'nav.label': 'ניווט ראשי',
-  'nav.items': 'Items',
+  'nav.items': 'פריטים',
   'nav.settings': 'הגדרות',
 
   'notFound.title': 'הדף לא נמצא',
@@ -58,9 +58,9 @@ export const he = {
   'signIn.newCode': 'שליחת קוד חדש',
   'signIn.otherAddress': 'כתובת אחרת',
 
-  'items.title': 'Items',
-  'items.empty': 'אין עדיין Items.',
-  'items.new': 'Item חדש',
+  'items.title': 'פריטים',
+  'items.empty': 'אין עדיין פריטים.',
+  'items.new': 'פריט חדש',
   'items.name': 'שם',
   'items.save': 'שמירה',
   'items.invalidName': 'צריך שם, עד {max} תווים.',
@@ -85,7 +85,7 @@ export const he = {
   'settings.privacy': 'פרטיות',
   'settings.usage': 'עזרה בשיפור האפליקציה',
   'settings.usageNote':
-    'רק אם זה פועל, נספור אילו מסכים נפתחים ומתי נוצר Item, עם מספר אקראי של המכשיר הזה. בלי שם, מייל או מה שהקלדת. אפשר לכבות בכל זמן, והמספר נמחק.',
+    'רק אם זה פועל, נספור אילו מסכים נפתחים ומתי נוצר פריט, עם מספר אקראי של המכשיר הזה. בלי שם, מייל או מה שהקלדת. אפשר לכבות בכל זמן, והמספר נמחק.',
   'settings.account': 'החשבון שלי',
   'settings.export': 'הורדת המידע שלי',
   'settings.signOutEverywhere': 'יציאה מכל המכשירים',

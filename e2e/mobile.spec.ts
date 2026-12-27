@@ -8,7 +8,7 @@ const title = (page: Page, name: string) => page.getByRole('heading', { name, ex
 async function openAndSkip(page: Page) {
   await page.goto('/');
   await button(page, 'דילוג').click();
-  await expect(title(page, 'Items')).toBeVisible();
+  await expect(title(page, 'פריטים')).toBeVisible();
 }
 
 test('first visit: skip the introduction, change the language, and sign out', async ({ page }) => {
@@ -21,12 +21,12 @@ test('first visit: skip the introduction, change the language, and sign out', as
   await expect(title(page, 'ברוכים הבאים')).toBeVisible();
   await expect(page.getByText(/טקסט זמני/)).toBeVisible();
   await button(page, 'דילוג').click();
-  await expect(page.getByText('Item ראשון')).toBeVisible();
+  await expect(page.getByText('פריט ראשון')).toBeVisible();
   await expect(page.getByText(/נתונים זמניים/)).toBeVisible();
 
   // Hebrew: the first tab is on the right.
   const xOf = async (name: string) => (await tab(page, name).boundingBox())?.x ?? 0;
-  expect(await xOf('Items')).toBeGreaterThan(await xOf('הגדרות'));
+  expect(await xOf('פריטים')).toBeGreaterThan(await xOf('הגדרות'));
   await tab(page, 'הגדרות').click();
   // The navigation stays on the display also when the screen is long.
   await expect(button(page, 'מחיקת החשבון')).not.toBeInViewport();
@@ -62,7 +62,7 @@ test('a person signs out, signs in with a code, and deletes the account', async 
   await expect(page.getByText(/אין עדיין שרת/)).toContainText('12345678');
   await page.getByLabel('הקוד', { exact: true }).fill('12345678');
   await button(page, 'כניסה').click();
-  await expect(page.getByText('Item ראשון')).toBeVisible();
+  await expect(page.getByText('פריט ראשון')).toBeVisible();
 
   await tab(page, 'הגדרות').click();
   await expect(page.getByText('someone@example.com')).toBeVisible();
@@ -85,7 +85,7 @@ test('the display can be dark on a light computer, and stays that way', async ({
 
 test('without internet the app says so, and keeps what was typed', async ({ page, context }) => {
   await openAndSkip(page);
-  await button(page, 'Item חדש').click();
+  await button(page, 'פריט חדש').click();
   await expect(page.getByLabel('שם', { exact: true })).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByText(/אין חיבור לאינטרנט/)).toBeVisible();
@@ -96,9 +96,9 @@ test('without internet the app says so, and keeps what was typed', async ({ page
   await page.reload();
   await expect(page.getByLabel('שם', { exact: true })).toHaveValue('עוד לא גמרתי');
   await button(page, 'שמירה').click();
-  await expect(title(page, 'Items')).toBeVisible();
+  await expect(title(page, 'פריטים')).toBeVisible();
   await expect(page.getByText('עוד לא גמרתי')).toBeVisible();
-  await button(page, 'Item חדש').click();
+  await button(page, 'פריט חדש').click();
   await expect(page.getByLabel('שם', { exact: true })).toHaveValue('');
 });
 
@@ -118,14 +118,14 @@ test('usage is measured only after a yes, and a no takes it back', async ({ page
   await openAndSkip(page);
   await tab(page, 'הגדרות').click();
   await expect(consent).not.toBeChecked();
-  await tab(page, 'Items').click();
-  await expect(title(page, 'Items')).toBeVisible();
+  await tab(page, 'פריטים').click();
+  await expect(title(page, 'פריטים')).toBeVisible();
   expect([shown, await device()]).toEqual([[], null]);
 
   await tab(page, 'הגדרות').click();
   await consent.click();
   await expect(consent).toBeChecked();
-  await tab(page, 'Items').click();
+  await tab(page, 'פריטים').click();
   await expect.poll(() => shown.length).toBe(1);
   expect(shown[0]).toContain('"screen":"/"');
   expect(await device()).not.toBeNull();
@@ -135,8 +135,8 @@ test('usage is measured only after a yes, and a no takes it back', async ({ page
   await expect(consent).not.toBeChecked();
   await expect.poll(device).toBeNull();
   const before = shown.length;
-  await tab(page, 'Items').click();
-  await expect(title(page, 'Items')).toBeVisible();
+  await tab(page, 'פריטים').click();
+  await expect(title(page, 'פריטים')).toBeVisible();
   expect(shown).toHaveLength(before);
   expect(outside).toEqual([]);
 });
@@ -158,10 +158,10 @@ for (const language of ['עברית', 'English']) {
     await expect(title(page, say('אפשר להתחיל', 'Ready to start'))).toBeVisible();
     await expectAccessible(page, { name: 'app-welcome-3' });
     await button(page, say('התחלה', 'Start')).click();
-    await expect(page.getByText('Item ראשון')).toBeVisible();
+    await expect(page.getByText('פריט ראשון')).toBeVisible();
     await expectAccessible(page, { name: 'app-items' });
 
-    await button(page, say('Item חדש', 'New item')).click();
+    await button(page, say('פריט חדש', 'New item')).click();
     await button(page, say('שמירה', 'Save')).click();
     await expect(page.getByRole('alert')).toBeVisible();
     await expectAccessible(page, { name: 'app-new-item' });
