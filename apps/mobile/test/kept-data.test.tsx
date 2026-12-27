@@ -2,6 +2,7 @@ import { createMemoryItemRepository, createMemoryUserSettings } from '@repo/shar
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ItemListScreen } from '@/item-list-screen';
 import { createKeptData, itemsKey, KEPT_DATA, settingsKey } from '@/lib/kept-data';
+import { itemDraftKey } from '@/use-draft';
 import { fakeStorage, renderScreen } from './support';
 
 const ME = 'user-1';
@@ -99,6 +100,14 @@ it('deletes everything when nobody is signed in, also what is just being written
   kept.client.setQueryData(itemsKey(ME), pages(3));
   await Promise.resolve();
   expect(storage.entries.has(KEPT_DATA)).toBe(false);
+});
+
+it('deletes the draft of the person as well, and no other', async () => {
+  const { kept, storage } = await usedBy(ME);
+  await storage.setItem(itemDraftKey(ME), 'a draft');
+  await storage.setItem('locale', 'en');
+  await kept.clear();
+  expect([...storage.entries.keys()]).toEqual(['locale']);
 });
 
 it('puts nothing back when the person signed out meanwhile', async () => {

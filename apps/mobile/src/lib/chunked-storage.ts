@@ -9,8 +9,9 @@ export interface SecureStore {
 const CHUNK_LENGTH = 1800;
 
 /**
- * Splits a long value over several entries. The first one holds only their number, and it is written
- * last, so a value that was cut in the middle is never read.
+ * Splits a long value over several entries. The first one holds only their number. It is written
+ * first and deleted last, so when the phone stops in the middle, the next delete still finds every part.
+ * A value that misses a part is never read.
  */
 export function createChunkedStorage(store: SecureStore) {
   const part = (key: string, index: number) => `${key}.${index}`;
@@ -18,8 +19,8 @@ export function createChunkedStorage(store: SecureStore) {
 
   const removeItem = async (key: string) => {
     const count = await countOf(key);
-    await store.deleteItemAsync(key);
     for (let i = 0; i < count; i++) await store.deleteItemAsync(part(key, i));
+    await store.deleteItemAsync(key);
   };
 
   return {
@@ -39,11 +40,11 @@ export function createChunkedStorage(store: SecureStore) {
       // Only plain characters, so a chunk has as many bytes as characters.
       const encoded = encodeURIComponent(value);
       const count = Math.ceil(encoded.length / CHUNK_LENGTH);
+      await store.setItemAsync(key, String(count));
       for (let i = 0; i < count; i++) {
         const chunk = encoded.slice(i * CHUNK_LENGTH, (i + 1) * CHUNK_LENGTH);
         await store.setItemAsync(part(key, i), chunk);
       }
-      await store.setItemAsync(key, String(count));
     },
     removeItem,
   };
