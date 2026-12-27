@@ -58,7 +58,7 @@ test('the nonce changes on every visit, and a visitor cannot choose it', async (
     expect(nonce.length).toBeGreaterThan(20);
     const html = await answer.text();
     expect(html).not.toContain('chosen');
-    const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+    const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
     expect(scripts.length).toBeGreaterThan(3);
     expect(scripts.filter((script) => !script.includes(`nonce="${nonce}"`))).toEqual([]);
     nonces.add(nonce);
