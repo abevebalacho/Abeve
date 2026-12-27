@@ -1,7 +1,5 @@
 import { useId, type InputHTMLAttributes } from 'react';
 import type { FieldProps } from './component.types';
-import { cssColors, cssFontSize } from './css';
-import { radius, spacing, touchSize } from './tokens';
 
 type FormAttributes = Pick<
   InputHTMLAttributes<HTMLInputElement>,
@@ -26,7 +24,7 @@ export function Field({
 }: FieldProps & FormAttributes) {
   const id = useId();
   return (
-    <div style={{ display: 'grid', gap: spacing.small, width: '100%' }}>
+    <div className="ui-field">
       <label htmlFor={id}>{label}</label>
       <input
         {...form}
@@ -43,21 +41,10 @@ export function Field({
           })
         }
         readOnly={isReadOnly}
-        style={{
-          background: cssColors.surface,
-          border: `1px solid ${problem === null ? cssColors.controlBorder : cssColors.danger}`,
-          borderRadius: radius,
-          color: cssColors.text,
-          font: 'inherit',
-          fontSize: cssFontSize.body,
-          minHeight: touchSize,
-          padding: `${spacing.small}px ${spacing.medium}px`,
-          width: '100%',
-        }}
         value={value}
       />
       {problem !== null && (
-        <span id={`${id}-problem`} role="alert" style={{ color: cssColors.danger }}>
+        <span className="ui-problem" id={`${id}-problem`} role="alert">
           {problem}
         </span>
       )}

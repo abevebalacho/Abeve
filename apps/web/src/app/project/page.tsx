@@ -1,4 +1,4 @@
-import { Message } from '@repo/ui';
+import { BarChart, Message } from '@repo/ui';
 import Link from 'next/link';
 import { Blocks, Hebrew, Words } from '@/project/blocks';
 import { project } from '@/project/content';
@@ -19,6 +19,12 @@ export default async function ProjectPage() {
 
   const open = tasks.filter(({ state }) => state !== 'done');
   const waiting = open.filter(({ state, isReady }) => state === 'open' && isReady);
+  const byState = (['open', 'later', 'done', 'unknown'] as const)
+    .map((state) => ({
+      label: t(state === 'unknown' ? 'tasks.stateUnknown' : `tasks.${state}`),
+      value: tasks.filter((task) => task.state === state).length,
+    }))
+    .filter(({ value }) => value > 0);
   const merged = stages.filter(({ state }) => state === 'merged').length;
   const current = stages.find(({ state }) => state !== 'merged');
   const progress = t('project.merged', { count: merged, total: stages.length });
@@ -45,6 +51,7 @@ export default async function ProjectPage() {
         <p>
           <Link href="/project/tasks">{t('project.allTasks', { total: open.length })}</Link>
         </p>
+        <BarChart bars={byState} title={t('project.byState')} />
         <SourceLine of={sources.tasks} />
       </section>
 

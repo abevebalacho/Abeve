@@ -36,7 +36,7 @@ export async function expectAccessible(page: Page, options: ScreenOptions = {}):
   }
 
   const targets = page.locator(
-    'button, a, input:not([type=hidden]), select, [role=button], [role=tab], [role=radio], [role=switch]',
+    'button, a, summary, input:not([type=hidden]), select, [role=button], [role=tab], [role=radio], [role=switch], [role=menuitem], [role=menuitemradio]',
   );
   for (const target of await targets.filter({ visible: true }).all()) {
     const box = await target.boundingBox();

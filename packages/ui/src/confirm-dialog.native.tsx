@@ -1,25 +1,11 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from './button.native';
 import type { ConfirmDialogProps } from './component.types';
 import { Message } from './message.native';
 import { AppText } from './text.native';
 import { useTheme } from './theme.native';
-import { radius, spacing } from './tokens';
-
-function useReducedMotion(): boolean {
-  const [isReduced, setIsReduced] = useState(false);
-  useEffect(() => {
-    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReduced);
-    AccessibilityInfo.isReduceMotionEnabled().then(setIsReduced, (error: unknown) => {
-      console.error('Reading the motion setting failed', error);
-    });
-    return () => {
-      listener.remove();
-    };
-  }, []);
-  return isReduced;
-}
+import { spacing } from './tokens';
+import { useReducedMotion } from './use-reduced-motion.native';
 
 export function ConfirmDialog({
   isOpen,
@@ -32,7 +18,7 @@ export function ConfirmDialog({
   isBusy = false,
   problem = null,
 }: ConfirmDialogProps) {
-  const { colors, direction } = useTheme();
+  const { colors, direction, radius } = useTheme();
   const isReduced = useReducedMotion();
   return (
     <Modal
@@ -49,10 +35,7 @@ export function ConfirmDialog({
       <View accessibilityViewIsModal style={[styles.backdrop, { direction }]}>
         <ScrollView
           contentContainerStyle={styles.content}
-          style={[
-            styles.dialog,
-            { backgroundColor: colors.surface, borderColor: colors.controlBorder },
-          ]}
+          style={[styles.dialog, { backgroundColor: colors.surface, borderRadius: radius.window }]}
         >
           <AppText kind="heading">{title}</AppText>
           <AppText>{text}</AppText>
@@ -73,6 +56,6 @@ const styles = StyleSheet.create({
     padding: spacing.large,
   },
   // The text may be very large, so the window scrolls instead of cutting a button.
-  dialog: { borderRadius: radius, borderWidth: 1, flexGrow: 0, maxHeight: '100%' },
+  dialog: { flexGrow: 0, maxHeight: '100%' },
   content: { gap: spacing.medium, padding: spacing.large },
 });

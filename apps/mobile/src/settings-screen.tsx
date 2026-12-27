@@ -12,15 +12,17 @@ import {
 import {
   AppText,
   Button,
+  Choice,
   ConfirmDialog,
   ErrorState,
+  Line,
   Loading,
   Message,
   spacing,
+  Toggle,
 } from '@repo/ui/native';
 import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Choice, Toggle } from './choices';
 import type { TextStorage } from './lib/chunked-storage';
 import { LegalLinks } from './legal-screen';
 import { usageRefusalKey, type UsageConsent } from './lib/usage-consent';
@@ -45,7 +47,12 @@ interface AccountProps {
   saveTextFile: (name: string, text: string) => Promise<void>;
 }
 
-export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & AccountProps) {
+interface SettingsScreenProps extends Omit<AccountSettingsProps, 'userId'>, AccountProps {
+  /** `null` in the version people get from a store. */
+  onDesign: (() => void) | null;
+}
+
+export function SettingsScreen(props: SettingsScreenProps) {
   const t = useTranslate();
   return (
     <Page title={t('settings.title')}>
@@ -63,6 +70,9 @@ export function SettingsScreen(props: Omit<AccountSettingsProps, 'userId'> & Acc
         user={props.user}
       />
       <LegalLinks />
+      {props.onDesign !== null && (
+        <Button kind="quiet" label={t('design.title')} onPress={props.onDesign} />
+      )}
     </Page>
   );
 }
@@ -138,6 +148,7 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
               }}
               value={data.pushEnabled}
             />
+            <Line />
             <Toggle
               disabled={isBusy}
               label={t('settings.email')}
@@ -207,29 +218,42 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
       <AppText kind="heading">{t('settings.account')}</AppText>
       <AppText>{user.email}</AppText>
       {problem !== null && !isDeleting && <Message kind="problem">{t(problem)}</Message>}
-      <Button disabled={isBusy} label={t('settings.export')} onPress={() => void run(exportData)} />
-      <Button
-        disabled={isBusy}
-        label={t('action.signOut')}
-        onPress={() => {
-          leave(() => auth.signOut());
-        }}
-      />
-      <Button
-        disabled={isBusy}
-        label={t('settings.signOutEverywhere')}
-        onPress={() => {
-          leave(() => auth.signOutEverywhere());
-        }}
-      />
-      <Button
-        disabled={isBusy}
-        label={t('settings.delete')}
-        onPress={() => {
-          setProblem(null);
-          setIsDeleting(true);
-        }}
-      />
+      <View>
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.export')}
+          onPress={() => void run(exportData)}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('action.signOut')}
+          onPress={() => {
+            leave(() => auth.signOut());
+          }}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.signOutEverywhere')}
+          onPress={() => {
+            leave(() => auth.signOutEverywhere());
+          }}
+        />
+        <Line />
+        <Button
+          disabled={isBusy}
+          kind="quiet"
+          label={t('settings.delete')}
+          onPress={() => {
+            setProblem(null);
+            setIsDeleting(true);
+          }}
+        />
+      </View>
       <ConfirmDialog
         cancelLabel={t('action.cancel')}
         confirmLabel={t('settings.deleteConfirm')}
@@ -254,5 +278,5 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.small },
+  section: { gap: spacing.small, paddingTop: spacing.small },
 });

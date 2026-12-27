@@ -61,6 +61,7 @@ A business rule is written once in `packages/shared` and used by both apps.
 - Admin rights come only from `private.is_admin()`. Never check the role in an app and trust it.
 - A new table gets a line in `docs/store-privacy.md`. If it holds personal data, the privacy text in i18n changes too.
 - A table with personal data has the "session is open" policy and is part of `export_my_data()`.
+- A screen gets its colors, fonts and shapes from `packages/ui/src/tokens.ts`, and follows `docs/design-rules.md`.
 - A new screen calls `expectAccessible` with a name in `e2e`, in both languages. It checks and takes the picture.
 - Problems and usage go through `packages/shared/src/telemetry`, which removes personal data. No `console.error` in the apps.
 - An admin action is a database function that starts with `private.require_admin()` and writes to the log.

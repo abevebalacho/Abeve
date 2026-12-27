@@ -26,7 +26,7 @@ export default function ClosedLayout() {
   return (
     <Stack
       screenOptions={{
-        contentStyle: { backgroundColor: colors.background },
+        contentStyle: { backgroundColor: colors.content },
         headerShown: false,
       }}
     />

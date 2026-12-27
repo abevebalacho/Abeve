@@ -9,8 +9,11 @@ export interface ButtonProps {
   label: string;
   onPress?: () => void;
   disabled?: boolean;
-  /** One `main` button on a screen. `danger` is for what cannot be undone. */
-  kind?: 'main' | 'plain' | 'danger';
+  /**
+   * One `main` button on a screen. `quiet` has no edges, for a row of actions. `danger` is for what
+   * cannot be undone.
+   */
+  kind?: 'main' | 'plain' | 'quiet' | 'danger';
 }
 
 export interface FieldProps {
@@ -68,4 +71,50 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
   isBusy?: boolean;
   problem?: string | null;
+}
+
+export interface SheetProps {
+  isOpen: boolean;
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export interface MenuProps<Id extends string> {
+  /** What the button that opens the menu says. */
+  label: string;
+  items: readonly { id: Id; label: string }[];
+  /** The one that is on now, when the menu is a choice. */
+  chosen?: Id;
+  onSelect: (id: Id) => void;
+  /** Only the phone has a button that closes the menu. */
+  closeLabel: string;
+}
+
+export interface TabsProps {
+  /** What the tabs choose between, for a screen reader. */
+  label: string;
+  tabs: readonly { id: string; label: string; content: ReactNode }[];
+}
+
+export interface TableProps {
+  /** What the table shows. */
+  caption: string;
+  columns: readonly string[];
+  /** One cell for every column. The first one names the row. */
+  rows: readonly (readonly ReactNode[])[];
+}
+
+export interface BarChartProps {
+  title: string;
+  /** Every value is also written next to its bar, so nothing depends on seeing the length. */
+  bars: readonly { label: string; value: number }[];
+}
+
+export interface DateFieldProps {
+  label: string;
+  /** Like 2026-12-31. Empty when nothing was chosen. */
+  value?: string;
+  onChange?: (value: string) => void;
 }

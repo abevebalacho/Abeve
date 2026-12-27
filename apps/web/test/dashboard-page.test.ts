@@ -61,6 +61,10 @@ const PAGES = {
     const page = await import('../src/app/project/control/page');
     return { open: () => page.default(), title: page.generateMetadata };
   },
+  design: async () => {
+    const page = await import('../src/app/project/design/page');
+    return { open: () => page.default(), title: page.generateMetadata };
+  },
   lessons: async () => {
     const page = await import('../src/app/learn/page');
     return { open: () => page.default(), title: page.generateMetadata };

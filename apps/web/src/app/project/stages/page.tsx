@@ -74,7 +74,10 @@ async function StageRow({ stage }: { stage: Stage }) {
           <Link href={`/learn/${work.lesson}`} prefetch={false}>
             {t('stages.lesson')}
           </Link>
-          {' · '}
+        </p>
+      )}
+      {work && (
+        <p>
           {request ? (
             <SmartLink href={request.url}>
               <Hebrew inline>{request.label}</Hebrew>

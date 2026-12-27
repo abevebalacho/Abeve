@@ -74,13 +74,13 @@ test('a person signs out, signs in with a code, and deletes the account', async 
 test('the display can be dark on a light computer, and stays that way', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await openAndSkip(page);
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await tab(page, 'הגדרות').click();
   await page.getByRole('radio', { name: 'כהה' }).click();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 29)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 23, 20)');
   await page.reload();
   await expect(page.getByRole('radio', { name: 'כהה' })).toBeChecked();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 29)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 23, 20)');
 });
 
 test('without internet the app says so, and keeps what was typed', async ({ page, context }) => {
@@ -202,5 +202,59 @@ for (const language of ['עברית', 'English']) {
     await page.goto('/+not-found');
     await expect(title(page, say('הדף לא נמצא', 'Page not found'))).toBeVisible();
     await expectAccessible(page, { name: 'app-not-found' });
+  });
+}
+
+for (const language of ['עברית', 'English'] as const) {
+  test(`every look works on the design page and on a real screen, ${language}`, async ({
+    page,
+  }) => {
+    // Each look on two screens, in two colors.
+    test.slow();
+    const isHebrew = language === 'עברית';
+    const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
+    await page.goto('/');
+    if (!isHebrew) await button(page, language).click();
+    await button(page, say('דילוג', 'Skip')).click();
+    await tab(page, say('הגדרות', 'Settings')).click();
+    const pageTitle = say('עמוד העיצוב', 'Design page');
+    // A value inside a sentence has marks around it that nobody sees, and keep its direction.
+    const label = (name: string) => `${say('ערכת עיצוב', 'Design theme')}: \u2068${name}\u2069`;
+    let last = say('מדויק', 'Precise');
+    for (const [name, picture, font] of [
+      [last, 'precise', 'IBM Plex Sans Hebrew'],
+      [say('נועז', 'Bold'), 'bold', 'Karantina'],
+      [say('ידידותי', 'Friendly'), 'friendly', 'Fredoka'],
+    ] as const) {
+      await button(page, pageTitle).click();
+      await expect(title(page, pageTitle)).toBeVisible();
+      await button(page, label(last)).click();
+      await page.getByRole('radio', { name, exact: true }).click();
+      // The checks below turn motion off, and that would stop the window in the middle of closing.
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(button(page, label(name))).toBeVisible();
+      last = name;
+      // The letters come from the files of the project.
+      await expect
+        .poll(() =>
+          page.evaluate(
+            (family) =>
+              [...document.fonts].some((f) => f.family.includes(family) && f.status === 'loaded'),
+            font.replaceAll(' ', ''),
+          ),
+        )
+        .toBe(true);
+      await expectAccessible(page, { name: `app-design-${picture}` });
+      await button(page, say('חזרה', 'Back')).click();
+      await tab(page, say('פריטים', 'Items')).click();
+      await expect(page.getByText('פריט ראשון')).toBeVisible();
+      if (picture !== 'precise') await expectAccessible(page, { name: `app-items-${picture}` });
+      await tab(page, say('הגדרות', 'Settings')).click();
+      if (picture !== 'precise') await expectAccessible(page, { name: `app-settings-${picture}` });
+    }
+    // Stays after the app is closed.
+    await page.reload();
+    await button(page, pageTitle).click();
+    await expect(button(page, label(last))).toBeVisible();
   });
 }

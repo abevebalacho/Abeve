@@ -8,7 +8,7 @@ import {
   List,
   Loading,
   Message,
-  palettes,
+  looks,
   ThemeProvider,
   touchSize,
 } from '@repo/ui/native';
@@ -49,10 +49,10 @@ it.each(['light', 'dark'] as const)('text and controls use the %s colors', async
     </>,
     scheme,
   );
-  expect(styleOf(screen.getByText('Text'))['color']).toBe(palettes[scheme].text);
+  expect(styleOf(screen.getByText('Text'))['color']).toBe(looks.precise.colors[scheme].text);
   expect(styleOf(screen.getByLabelText('Name'))).toMatchObject({
-    backgroundColor: palettes[scheme].surface,
-    color: palettes[scheme].text,
+    backgroundColor: looks.precise.colors[scheme].surface,
+    color: looks.precise.colors[scheme].text,
   });
 });
 

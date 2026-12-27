@@ -137,8 +137,8 @@ describe('documents that do not agree stop the build', () => {
     [
       'a stage without a lesson',
       'STATUS.md',
-      '| 12 | עיצוב ונוחות | מתוכננת',
-      '| 12 | עיצוב ונוחות | בנויה, לא מוזגה',
+      '| 13 | מהירות | מתוכננת',
+      '| 13 | מהירות | בנויה, לא מוזגה',
       'needs a lesson',
     ],
     [

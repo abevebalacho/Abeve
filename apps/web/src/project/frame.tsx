@@ -14,6 +14,7 @@ const AREAS = {
       ['/project/tasks', 'tasks.title'],
       ['/project/stages', 'stages.title'],
       ['/project/control', 'control.title'],
+      ['/project/design', 'design.title'],
       ['/learn', 'learn.title'],
     ],
   },
@@ -44,19 +45,21 @@ export async function Frame({ area, path, title, children }: FrameProps) {
   const { label, pages } = AREAS[area];
   return (
     <main>
-      <h1>{typeof title === 'string' ? t(title) : <Hebrew inline>{title.hebrew}</Hebrew>}</h1>
-      <nav aria-label={t(label)}>
-        {pages.map(([address, name]) => (
-          <Link
-            aria-current={address === path ? 'page' : undefined}
-            href={address}
-            key={address}
-            prefetch={false}
-          >
-            {t(name)}
-          </Link>
-        ))}
-      </nav>
+      <div className="band">
+        <h1>{typeof title === 'string' ? t(title) : <Hebrew inline>{title.hebrew}</Hebrew>}</h1>
+        <nav aria-label={t(label)}>
+          {pages.map(([address, name]) => (
+            <Link
+              aria-current={address === path ? 'page' : undefined}
+              href={address}
+              key={address}
+              prefetch={false}
+            >
+              {t(name)}
+            </Link>
+          ))}
+        </nav>
+      </div>
       {locale !== 'he' && <p className="quiet">{t('project.hebrewOnly')}</p>}
       {children}
     </main>

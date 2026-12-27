@@ -34,7 +34,10 @@ function Screens() {
   return (
     <LocaleProvider direction={directionOf(locale)}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <SafeAreaView style={[styles.app, { backgroundColor: colors.background, direction }]}>
+      <SafeAreaView
+        edges={['top', 'left', 'right']}
+        style={[styles.app, { backgroundColor: colors.background, direction }]}
+      >
         <View style={styles.banner}>
           {config.appEnv === 'demo' && <Message>{t('demo.banner')}</Message>}
           <OfflineBanner />
@@ -50,12 +53,13 @@ function Screens() {
           ) : (
             <Stack
               screenOptions={{
-                contentStyle: { backgroundColor: colors.background },
+                contentStyle: { backgroundColor: colors.content },
                 headerShown: false,
               }}
             />
           )}
         </AppGate>
+        <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.content }} />
       </SafeAreaView>
     </LocaleProvider>
   );
@@ -81,5 +85,5 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   app: { flex: 1 },
-  banner: { paddingHorizontal: spacing.medium },
+  banner: { paddingHorizontal: spacing.page },
 });

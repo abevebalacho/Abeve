@@ -43,6 +43,7 @@ async function show({
       <SettingsScreen
         auth={auth}
         notifications={notifications}
+        onDesign={null}
         saveTextFile={saveTextFile}
         settings={settings}
         storage={storage}
@@ -106,7 +107,7 @@ describe('display', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'כהה' }));
     expect(screen.getByRole('radio', { name: 'כהה' })).toBeChecked();
     expect(store.get()?.theme).toBe('dark');
-    expect(applyTheme).toHaveBeenLastCalledWith('dark', '#10151d');
+    expect(applyTheme).toHaveBeenLastCalledWith('dark', '#0f1714');
   });
 });
 

@@ -24,6 +24,7 @@ const PAGES = [
   ['/project/stages', 'project-stages'],
   ['/project/tasks', 'project-tasks'],
   ['/project/control', 'project-control'],
+  ['/project/design', 'project-design-precise'],
   ['/learn', 'learn'],
   ['/learn/website', 'learn-lesson'],
   ['/learn/map', 'learn-map'],
@@ -258,7 +259,7 @@ test('the control screen says what is known, and never hides what is not', async
 test('a finished lesson is counted, also after the page is opened again', async ({ page }) => {
   await page.goto('/learn');
   const finished = (count: number) =>
-    `סיימת ${put(count)} מתוך ${put(21)} שיעורים. נשארו ${put(21 - count)}.`;
+    `סיימת ${put(count)} מתוך ${put(22)} שיעורים. נשארו ${put(22 - count)}.`;
   const progress = page.getByRole('status').filter({ hasText: 'סיימת' });
   await expect(progress).toHaveText(finished(0));
   await page.getByRole('main').getByRole('listitem').first().getByRole('link').click();
@@ -343,3 +344,75 @@ for (const locale of ['he', 'en'] as const) {
     await expectAccessible(page, { name: 'learn-glossary-empty' });
   });
 }
+
+for (const locale of ['he', 'en'] as const) {
+  test(`every look works on the design page and on real pages, ${locale}`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    test.slow();
+    await context.addCookies([{ name: 'locale', value: locale, url: baseURL ?? '' }]);
+    const isHebrew = locale === 'he';
+    const label = (name: string) => `${isHebrew ? 'ערכת עיצוב' : 'Design theme'}: ${put(name)}`;
+    let last = isHebrew ? 'מדויק' : 'Precise';
+    for (const [look, name, font] of [
+      ['bold', isHebrew ? 'נועז' : 'Bold', 'Karantina'],
+      ['friendly', isHebrew ? 'ידידותי' : 'Friendly', 'Fredoka'],
+    ] as const) {
+      await page.goto('/project/design');
+      await button(page, label(last)).click();
+      await page.getByRole('menuitemradio', { name, exact: true }).click();
+      await expect(button(page, label(name))).toBeVisible();
+      last = name;
+      await expect(page.locator('html')).toHaveAttribute('data-look', look);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', RegExp(font));
+      await expectAccessible(page, { name: `project-design-${look}` });
+      for (const [path, picture] of [
+        ['/project', 'project'],
+        ['/project/tasks', 'project-tasks'],
+        ['/dashboard/users', 'dashboard-users'],
+      ] as const) {
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('data-look', look);
+        await expectAccessible(page, { name: `${picture}-${look}`, desktop: true });
+      }
+    }
+  });
+}
+
+test('a look that does not exist changes nothing', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'look', value: '"><script>', url: baseURL ?? '' }]);
+  await page.goto('/project/design');
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'precise');
+});
+
+test('the menu, the tabs and the windows work with a keyboard', async ({ page }) => {
+  await page.goto('/project/design');
+  await button(page, 'תפריט פעולות').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem').last()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(button(page, 'תפריט פעולות')).toBeFocused();
+
+  await page.getByRole('tab').first().focus();
+  // From right to left, the next one is on the left.
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab').nth(1)).toBeFocused();
+
+  for (const [name, role] of [
+    ['פתיחת חלון נשלף', 'dialog'],
+    ['פתיחת חלון אישור', 'alertdialog'],
+  ] as const) {
+    await button(page, name).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole(role)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole(role)).toHaveCount(0);
+    await expect(button(page, name)).toBeFocused();
+  }
+});
