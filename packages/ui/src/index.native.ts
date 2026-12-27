@@ -22,3 +22,4 @@ export { Tabs } from './tabs.native';
 export { AppText } from './text.native';
 export { ThemeProvider, useTheme } from './theme.native';
 export * from './tokens';
+export { useReducedMotion } from './use-reduced-motion.native';

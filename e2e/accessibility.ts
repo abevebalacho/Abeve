@@ -81,10 +81,13 @@ async function checkColors(page: Page, options: ScreenOptions, suffix: string): 
 async function photograph(page: Page, path: string, mask: Locator[]): Promise<void> {
   const size = page.viewportSize();
   // The app scrolls inside the screen, so the screen has to grow for the picture.
+  // Under an open window nothing scrolls, so there only the window counts.
   const hidden = await page.evaluate(() =>
     Math.max(
       0,
-      ...Array.from(document.querySelectorAll('body *'))
+      ...Array.from(
+        (document.querySelector('[aria-modal=true]') ?? document.body).querySelectorAll('*'),
+      )
         .filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowY))
         .map((element) => element.scrollHeight - element.clientHeight),
     ),
@@ -95,7 +98,7 @@ async function photograph(page: Page, path: string, mask: Locator[]): Promise<vo
     height: document.documentElement.scrollHeight,
   }));
   // A question covers the part of the page that is seen, so only that part is in the picture.
-  const isQuestion = (await page.locator('dialog[open]').count()) > 0;
+  const isQuestion = (await page.locator('dialog[open], [aria-modal=true]').count()) > 0;
   await page.screenshot({
     path,
     ...(!isQuestion && {

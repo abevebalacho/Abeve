@@ -258,3 +258,50 @@ for (const language of ['עברית', 'English'] as const) {
     await expect(button(page, label(last))).toBeVisible();
   });
 }
+
+for (const [language, locale] of [
+  ['עברית', 'he'],
+  ['English', 'en'],
+] as const) {
+  test(`the window, the date and the tabs of the app work, ${language}`, async ({ page }) => {
+    const isHebrew = locale === 'he';
+    const say = (hebrew: string, english: string) => (isHebrew ? hebrew : english);
+    await page.goto('/');
+    if (!isHebrew) await button(page, language).click();
+    await button(page, say('דילוג', 'Skip')).click();
+    await tab(page, say('הגדרות', 'Settings')).click();
+    await button(page, say('עמוד העיצוב', 'Design page')).click();
+    const sheet = page.getByRole('dialog');
+    const close = sheet.getByRole('button', { name: say('סגירה', 'Close') });
+
+    await button(page, say('פתיחת חלון נשלף', 'Open a sheet')).click();
+    await expect(sheet).toBeVisible();
+    await expectAccessible(page, { name: 'app-sheet' });
+    await close.click();
+    await expect(sheet).toHaveCount(0);
+
+    const label = say('תאריך', 'Date');
+    const field = page.getByRole('button', { name: RegExp(`^${label}\\. `) });
+    await field.click();
+    await sheet.getByRole('button', { name: say('הבא', 'Next') }).click();
+    await expectAccessible(page, { name: 'app-date' });
+    await sheet.getByRole('radio', { name: /15/ }).click();
+    await expect(sheet).toHaveCount(0);
+    // The day of the person, so the month after the one that is on their phone.
+    const now = new Date();
+    const next = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 15));
+    const chosen = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+    await expect(field).toHaveAccessibleName(`${label}. ${chosen.format(next)}`);
+    await field.click();
+    await expect(sheet.getByRole('radio', { name: /15/ })).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+
+    const third = page.getByRole('tab', { name: say('פריט שלישי', 'Third item') });
+    await third.click();
+    await expect(third).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText(say('התוכן של: ', 'The content of: '))).toContainText(
+      say('פריט שלישי', 'Third item'),
+    );
+  });
+}

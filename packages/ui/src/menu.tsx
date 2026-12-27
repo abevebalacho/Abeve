@@ -26,6 +26,11 @@ export function Menu<Id extends string>({ label, items, chosen, onSelect }: Menu
   return (
     <div
       className="ui-menu"
+      // The keyboard focus stays in the menu. Safari takes it from a button that is pressed, and then
+      // the press that closes the menu would open it again.
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
       }}
@@ -36,7 +41,8 @@ export function Menu<Id extends string>({ label, items, chosen, onSelect }: Menu
         aria-haspopup="menu"
         className="ui-button"
         onClick={() => {
-          setIsOpen(!isOpen);
+          if (isOpen) close();
+          else setIsOpen(true);
         }}
         ref={button}
         type="button"

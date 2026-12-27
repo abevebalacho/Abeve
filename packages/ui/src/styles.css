@@ -67,6 +67,10 @@ body,
   width: 100%;
 }
 
+.ui-field + .ui-field {
+  margin-block-start: 16px;
+}
+
 .ui-field label {
   font-family: var(--font-strong);
   font-weight: var(--weight-strong);
@@ -304,6 +308,11 @@ body,
   margin: 0;
 }
 
+/* The title belongs to the chart, and not to what is above it. */
+.ui-table + .ui-chart {
+  margin-block-start: 32px;
+}
+
 .ui-chart > figcaption {
   font-family: var(--font-strong);
   font-weight: var(--weight-strong);
@@ -331,7 +340,7 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* The bar starts at one line for all of them, and its end is round. */
+/* The bar starts at one line for all of them. */
 .ui-chart li > i {
   flex-basis: 100%;
   height: 10px;
@@ -342,8 +351,6 @@ body,
   display: block;
   width: var(--part);
   height: 100%;
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
   background: var(--accent);
   content: '';
 }

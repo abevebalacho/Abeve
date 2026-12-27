@@ -41,6 +41,10 @@ export function DateField({
   const weeks = weeksOf(month);
   const someDay = weeks.flat().find((day) => day !== null) ?? todayText(new Date());
   const monthName = format(someDay, { month: 'long', year: 'numeric' });
+  // Any week that starts on Sunday.
+  const weekdays = [4, 5, 6, 7, 8, 9, 10].map((day) =>
+    format(`2026-01-${String(day).padStart(2, '0')}`, { weekday: 'narrow' }),
+  );
   const shown = value === '' ? emptyLabel : long(value);
   const close = () => {
     setIsOpen(false);
@@ -88,6 +92,16 @@ export function DateField({
           <AppText isBold>{monthName}</AppText>
         </View>
         <View aria-label={monthName} role="radiogroup" style={styles.days}>
+          {/* Every day says its own name to a screen reader. */}
+          <View aria-hidden style={styles.week}>
+            {weekdays.map((name, weekday) => (
+              <View key={weekday} style={styles.weekday}>
+                <AppText color="textMuted" kind="small">
+                  {name}
+                </AppText>
+              </View>
+            ))}
+          </View>
           {weeks.map((week, index) => (
             <View key={index} style={styles.week}>
               {week.map((day, weekday) =>
@@ -138,6 +152,7 @@ const styles = StyleSheet.create({
   // Seven days with room for a finger need nearly the whole width of a small phone.
   days: { marginHorizontal: 4 - spacing.page },
   week: { flexDirection: 'row' },
+  weekday: { alignItems: 'center', flexBasis: 0, flexGrow: 1 },
   day: {
     alignItems: 'center',
     flexBasis: 0,

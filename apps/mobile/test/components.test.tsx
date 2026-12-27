@@ -8,11 +8,12 @@ import {
   List,
   Loading,
   Message,
+  Sheet,
   looks,
   ThemeProvider,
   touchSize,
 } from '@repo/ui/native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
@@ -100,6 +101,42 @@ it('a window opens without movement for people who asked for that', async () => 
   await waitFor(() => {
     expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'none');
   });
+});
+
+it('windows move for everyone else, and stop as soon as the person asks', async () => {
+  const listeners: ((isReduced: boolean) => void)[] = [];
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((_name, listener) => {
+    listeners.push(listener);
+    return { remove: jest.fn() };
+  });
+  await show(
+    <>
+      <ConfirmDialog
+        cancelLabel="No"
+        confirmLabel="Yes"
+        isOpen
+        onCancel={jest.fn()}
+        onConfirm={jest.fn()}
+        text="Sure?"
+        title="Delete"
+      />
+      <Sheet closeLabel="Close" isOpen onClose={jest.fn()} title="More">
+        <AppText>Text</AppText>
+      </Sheet>
+    </>,
+  );
+  await waitFor(() => {
+    expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'fade');
+  });
+  expect(screen.getByLabelText('More')).toHaveProp('animationType', 'slide');
+  await act(() => {
+    listeners.forEach((listener) => {
+      listener(true);
+    });
+  });
+  expect(screen.getByLabelText('Delete')).toHaveProp('animationType', 'none');
+  expect(screen.getByLabelText('More')).toHaveProp('animationType', 'none');
 });
 
 it('states have names, and an error can be tried again', async () => {

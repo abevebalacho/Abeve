@@ -1,5 +1,5 @@
 import { directionOf } from '@repo/shared';
-import { Loading, Message, spacing, useTheme } from '@repo/ui/native';
+import { Loading, Message, spacing, useReducedMotion, useTheme } from '@repo/ui/native';
 import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
@@ -29,6 +29,7 @@ function Screens() {
   const session = useSession();
   const { t, locale } = usePreferences();
   const { colors, direction, scheme } = useTheme();
+  const isReduced = useReducedMotion();
   useAccountLocale(services.settings, session.user?.id ?? null);
 
   return (
@@ -53,6 +54,7 @@ function Screens() {
           ) : (
             <Stack
               screenOptions={{
+                animation: isReduced ? 'none' : 'default',
                 contentStyle: { backgroundColor: colors.content },
                 headerShown: false,
               }}

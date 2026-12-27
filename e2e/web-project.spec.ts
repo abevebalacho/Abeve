@@ -416,3 +416,34 @@ test('the menu, the tabs and the windows work with a keyboard', async ({ page })
     await expect(button(page, name)).toBeFocused();
   }
 });
+
+test('a window moves only for someone who did not ask for less movement', async ({ page }) => {
+  await page.goto('/project/design');
+  for (const [reducedMotion, times] of [
+    ['reduce', ['0s']],
+    ['no-preference', ['0.18s', '0.18s']],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion });
+    for (const [name, role] of [
+      ['פתיחת חלון נשלף', 'dialog'],
+      ['פתיחת חלון אישור', 'alertdialog'],
+    ] as const) {
+      await button(page, name).click();
+      await expect(page.getByRole(role)).toHaveCSS('transition-duration', times.join(', '));
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole(role)).toHaveCount(0);
+    }
+  }
+});
+
+test('a press on the button of an open menu closes it', async ({ page }) => {
+  await page.goto('/project/design');
+  const menu = page.getByRole('menu');
+  await button(page, 'תפריט פעולות').click();
+  await expect(menu).toBeVisible();
+  await button(page, 'תפריט פעולות').click();
+  await expect(menu).toHaveCount(0);
+  await button(page, 'תפריט פעולות').click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(menu).toHaveCount(0);
+});
