@@ -220,6 +220,23 @@ describe('supabase', () => {
     expect(await auth.currentUser()).toEqual(USER);
   });
 
+  it.each([
+    ['there is no internet', {}],
+    ['the server fails', { '/auth/v1/logout': { status: 500, body: { message: 'x' } } }],
+  ])('signs out of this device also when %s', async (_name, logout) => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION }, ...logout });
+    await auth.verifyCode(USER.email, '12345678');
+    await auth.signOut();
+    expect(await auth.currentUser()).toBeNull();
+  });
+
+  it('stays signed in when the other devices could not be signed out', async () => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION } });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.signOutEverywhere())).toBe('offline');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
   it('keeps the person signed in when deleting the account failed', async () => {
     const { auth } = serviceWith({
       '/auth/v1/verify': { status: 200, body: SESSION },

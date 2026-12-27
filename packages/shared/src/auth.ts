@@ -62,6 +62,7 @@ export interface AuthService {
   verifyCode(email: string, code: string): Promise<void>;
   /** Google and Apple. The buttons stay hidden until their switch is on. */
   signInWith(provider: SignInProvider): Promise<void>;
+  /** Signs out of this device. Works without internet, but then the server does not know about it. */
   signOut(): Promise<void>;
   signOutEverywhere(): Promise<void>;
   exportData(): Promise<AccountExport>;
