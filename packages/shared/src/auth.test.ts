@@ -154,6 +154,18 @@ describe('supabase', () => {
     });
   });
 
+  it('sends the proof that a person asks, only when there is one', async () => {
+    const { auth, requests } = serviceWith({ '/auth/v1/otp': { status: 200, body: {} } });
+    await auth.requestCode(USER.email, 'he', 'proof');
+    await auth.requestCode(USER.email, 'he');
+    const sent = requests.map(
+      ({ body }) => (body as Record<string, unknown>)['gotrue_meta_security'],
+    );
+    expect(sent).toEqual([{ captcha_token: 'proof' }, {}]);
+    await expect(auth.requestCode(USER.email, 'he', 'x'.repeat(5000))).rejects.toThrow();
+    expect(requests).toHaveLength(2);
+  });
+
   it('sends nothing when the address or the code cannot be right', async () => {
     const { auth, requests } = serviceWith({});
     await expect(auth.requestCode('nobody', 'he')).rejects.toThrow();

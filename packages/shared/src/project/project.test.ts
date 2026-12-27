@@ -137,8 +137,8 @@ describe('documents that do not agree stop the build', () => {
     [
       'a stage without a lesson',
       'STATUS.md',
-      '| 13 | מהירות | מתוכננת',
-      '| 13 | מהירות | בנויה, לא מוזגה',
+      '\n\n**הבא בתור:**',
+      '\n| 99 | חבילה חדשה | בנויה, לא מוזגה | | הערה |\n\n**הבא בתור:**',
       'needs a lesson',
     ],
     [
@@ -185,8 +185,8 @@ describe('documents that do not agree stop the build', () => {
   });
 
   it('a lesson that belongs to no stage', () => {
-    const extra = { ...documents, 'learn/15.md': documents['learn/11.md'] ?? '' };
-    expect(() => readProject(extra)).toThrow('the lesson 15 belongs to no stage');
+    const extra = { ...documents, 'learn/99.md': documents['learn/11.md'] ?? '' };
+    expect(() => readProject(extra)).toThrow('the lesson 99 belongs to no stage');
   });
 });
 

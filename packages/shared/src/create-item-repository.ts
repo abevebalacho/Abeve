@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 import type { Item } from './item';
-import type { ItemRepository } from './item-repository';
+import type { PagedItemRepository } from './item-repository';
 import { createMemoryItemRepository } from './memory-item-repository';
 import { createSupabaseItemRepository } from './supabase-item-repository';
 
@@ -19,7 +19,7 @@ const SAMPLE_ITEMS: readonly Item[] = [
 ];
 
 /** `null` means no server is configured, and then the app shows sample data. */
-export function createItemRepository(client: SupabaseClient<Database> | null): ItemRepository {
+export function createItemRepository(client: SupabaseClient<Database> | null): PagedItemRepository {
   return client === null
     ? createMemoryItemRepository(SAMPLE_ITEMS)
     : createSupabaseItemRepository(client);

@@ -16,6 +16,10 @@
       "people": 50,
       "slowMs": 300
     },
+    "listItemsPage": {
+      "people": 50,
+      "slowMs": 300
+    },
     "createItem": {
       "people": 50,
       "slowMs": 300
