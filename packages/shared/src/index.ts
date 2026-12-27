@@ -12,9 +12,25 @@ export {
 } from './feature-flags';
 export * from './drafts';
 export * from './i18n';
-export { ITEM_TITLE_MAX, itemSchema, newItemSchema, type Item, type NewItem } from './item';
+export {
+  ITEM_PAGE_MAX,
+  ITEM_PAGE_SIZE,
+  ITEM_TITLE_MAX,
+  itemPageRequestSchema,
+  itemSchema,
+  MAX_ITEMS,
+  newItemSchema,
+  type Item,
+  type ItemPage,
+  type ItemPageRequest,
+  type NewItem,
+} from './item';
 export * from './legal';
-export type { ItemRepository } from './item-repository';
+export {
+  TooManyItemsError,
+  type ItemRepository,
+  type PagedItemRepository,
+} from './item-repository';
 export * from './preferences';
 export * from './return-path';
 export * from './telemetry';
@@ -47,6 +63,7 @@ export {
 } from './files';
 export {
   createNotificationService,
+  MAX_DEVICES,
   type NotificationService,
   type PushAccess,
   type PushPlatform,
