@@ -1,7 +1,8 @@
 import { createMemoryItemRepository, createMemoryUserSettings } from '@repo/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ItemListScreen } from '@/item-list-screen';
-import { createKeptData, itemsKey, KEPT_DATA, settingsKey } from '@/lib/kept-data';
+import { KEPT_DATA } from '@/lib/chunked-storage';
+import { createKeptData, itemsKey, settingsKey } from '@/lib/kept-data';
 import { itemDraftKey } from '@/use-draft';
 import { fakeStorage, renderScreen } from './support';
 

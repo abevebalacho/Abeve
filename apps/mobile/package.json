@@ -57,6 +57,9 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/test/environment.ts"
+    ],
     "testMatch": [
       "<rootDir>/test/**/*.test.tsx"
     ],

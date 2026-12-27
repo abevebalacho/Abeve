@@ -335,6 +335,14 @@ describe('a session that is on the device', () => {
     vi.useRealTimers();
   });
 
+  it('is gone after the account was deleted, also when the internet stopped right after it', async () => {
+    const deleted = { '/rest/v1/rpc/delete_my_account': { status: 200, body: null } };
+    const { auth, kept } = returning(deleted, Date.now() / 1000 + 3600);
+    await auth.deleteAccount();
+    expect(kept.size).toBe(0);
+    expect(await auth.rememberedUser()).toBeNull();
+  });
+
   it('is gone when the server refuses to renew it', async () => {
     const { auth } = returning({
       '/auth/v1/token': {

@@ -106,6 +106,20 @@ describe('the number of devices', () => {
   });
 });
 
+// Without it, requests that arrive together would each see that there is still room.
+it.each([
+  ['items', `insert into items (title) values ('a')`],
+  ['devices', `insert into devices (installation_id, platform) values (gen_random_uuid(), 'ios')`],
+])('saving %s holds a lock of the person', async (_table, sql) => {
+  const locks = await actAs(db, ALICE, async (tx) => {
+    await tx.query(sql);
+    return tx.query(
+      `select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()`,
+    );
+  });
+  expect(locks.rows).toHaveLength(1);
+});
+
 describe('one part of the list', () => {
   interface Page {
     items: { id: string; title: string; created_at: string }[];
@@ -177,5 +191,12 @@ describe('one part of the list', () => {
       expect(await page(person, `search => 'Item'`)).toEqual({ items: [], has_more: false });
     }
     await expect(page(GUEST)).rejects.toThrow('permission denied');
+  });
+
+  it('is empty for someone who was signed out from another device', async () => {
+    await fill(ALICE, 1);
+    const closed = { ...ALICE, sessionId: '99999999-0000-4000-8000-000000000000' };
+    expect(await page(closed)).toEqual({ items: [], has_more: false });
+    expect((await page(ALICE)).items).toHaveLength(1);
   });
 });

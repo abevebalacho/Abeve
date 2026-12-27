@@ -1,6 +1,7 @@
 import {
   appLockKey,
   createMemoryAuthService,
+  createMemoryItemRepository,
   createMemoryUserSettings,
   LOCK_AFTER_MS,
   type AuthService,
@@ -11,9 +12,10 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BackHandler, Text } from 'react-native';
 import { AppLockProvider } from '@/app-lock';
 import { AppLockSettings } from '@/app-lock-settings';
-import type { TextStorage } from '@/lib/chunked-storage';
+import { ItemListScreen } from '@/item-list-screen';
+import { KEPT_DATA, type TextStorage } from '@/lib/chunked-storage';
 import type { DeviceLock } from '@/lib/device-lock.types';
-import { createKeptData, KEPT_DATA, settingsKey } from '@/lib/kept-data';
+import { createKeptData, itemsKey, settingsKey } from '@/lib/kept-data';
 import { SessionProvider, useSession } from '@/session';
 import { itemDraftKey } from '@/use-draft';
 import appConfig from '../app.json';
@@ -215,6 +217,50 @@ describe('opening the app', () => {
     expect(isWindowShown()).toBe(false);
     fail(new Error('broken'));
     await locked();
+  });
+
+  it('covers the kept data, also without internet, until the phone recognises the person', async () => {
+    const storage = withLock();
+    const last = createKeptData(storage);
+    await last.open(ME);
+    const item = {
+      id: '00000000-0000-4000-8000-000000000000',
+      title: 'פריט שמור',
+      createdAt: '2026-01-01T09:00:00.000Z',
+    };
+    last.client.setQueryData(itemsKey(ME), {
+      pages: [{ items: [item], hasMore: false }],
+      pageParams: [null],
+    });
+
+    const { client, open } = createKeptData(storage);
+    await open(ME);
+    const repository = createMemoryItemRepository();
+    // No answer, as without internet.
+    jest.spyOn(repository, 'listPage').mockReturnValue(new Promise(() => undefined));
+    await renderScreen(
+      <AppLockProvider
+        auth={{ signOut: () => Promise.resolve() }}
+        device={fakeDevice('cancelled', 'unlocked')}
+        storage={storage}
+        userId={ME}
+      >
+        <ItemListScreen
+          isSampleData={false}
+          onNew={jest.fn()}
+          repository={repository}
+          storage={storage}
+          userId={ME}
+        />
+      </AppLockProvider>,
+      { client },
+    );
+    expect(screen.queryByText('פריט שמור')).toBeNull();
+    await locked();
+    expect(await screen.findByText(/הזיהוי בוטל/)).toBeTruthy();
+    expect(screen.queryByText('פריט שמור')).toBeNull();
+    await press('פתיחת הנעילה');
+    expect(await screen.findByText('פריט שמור')).toBeTruthy();
   });
 
   it('stays locked when asking the phone fails', async () => {

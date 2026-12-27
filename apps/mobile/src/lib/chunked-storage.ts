@@ -53,15 +53,24 @@ export function createChunkedStorage(store: SecureStore) {
 /** How the key of every draft of an item starts. After it comes the person. */
 export const ITEM_DRAFTS = 'draft-item.';
 
+/** One entry for the whole device: only the last person who signed in has kept data. */
+export const KEPT_DATA = 'kept-data';
+
 export interface TextStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
 }
 
-/** One action at a time, in order. Someone who types fast causes many writes, and the last must win. */
-export function inOrder(storage: TextStorage): TextStorage {
-  let last: Promise<unknown> = Promise.resolve();
+/**
+ * One action at a time, in order. Someone who types fast causes many writes, and the last must win.
+ * Everything waits for `first`, which never fails.
+ */
+export function inOrder(
+  storage: TextStorage,
+  first: Promise<void> = Promise.resolve(),
+): TextStorage {
+  let last: Promise<unknown> = first;
   const wait = <T>(action: () => Promise<T>): Promise<T> => {
     const next = last.then(action);
     // A write that failed is reported to whoever asked for it, and does not stop the next one.
