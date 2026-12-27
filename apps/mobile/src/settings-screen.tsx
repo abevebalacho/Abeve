@@ -24,6 +24,8 @@ import {
 } from '@repo/ui/native';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useAppLock, useWhenShown } from './app-lock';
+import { AppLockSettings } from './app-lock-settings';
 import type { TextStorage } from './lib/chunked-storage';
 import { LegalLinks } from './legal-screen';
 import { usageRefusalKey, type UsageConsent } from './lib/usage-consent';
@@ -64,6 +66,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
         usageConsent={props.usageConsent}
         userId={props.user.id}
       />
+      <AppLockSettings />
       <Account
         auth={props.auth}
         saveTextFile={props.saveTextFile}
@@ -191,6 +194,8 @@ function AccountSettings({ userId, settings, notifications, usageConsent }: Acco
 
 function Account({ auth, user, storage, saveTextFile }: AccountProps) {
   const t = useTranslate();
+  const lock = useAppLock();
+  const whenShown = useWhenShown();
   const [isDeleting, setIsDeleting] = useState(false);
   const { isBusy, problem, setProblem, run } = useAction();
 
@@ -199,9 +204,12 @@ function Account({ auth, user, storage, saveTextFile }: AccountProps) {
     void run(async () => {
       await action();
       await storage.removeItem(itemDraftKey(user.id));
+      await lock?.forget();
     });
   const exportData = async () => {
-    await saveTextFile('my-data.json', JSON.stringify(await auth.exportData(), null, 2));
+    const data = JSON.stringify(await auth.exportData(), null, 2);
+    await whenShown();
+    await saveTextFile('my-data.json', data);
   };
 
   return (

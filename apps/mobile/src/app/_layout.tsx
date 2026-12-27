@@ -11,7 +11,9 @@ import { config } from '@/lib/env';
 import '@/lib/telemetry';
 import { AppGate } from '@/app-gate';
 import { useAccountLocale } from '@/account-locale';
+import { AppLockProvider } from '@/app-lock';
 import { ConnectionProvider, OfflineBanner } from '@/connection';
+import { deviceLock } from '@/lib/device-lock';
 import {
   appVersion,
   applyLocale,
@@ -22,6 +24,7 @@ import {
 } from '@/lib/platform';
 import { preferences } from '@/lib/preferences-store';
 import { forgetPerson, keptData, services, setActive } from '@/lib/services';
+import { storage } from '@/lib/storage';
 import { PreferencesProvider, usePreferences } from '@/preferences';
 import { SessionProvider, useSession } from '@/session';
 
@@ -49,17 +52,24 @@ function Screens() {
           updaterFor={updaterFor}
           version={appVersion}
         >
-          {session.status === 'loading' ? (
-            <Loading label={t('status.loading')} />
-          ) : (
-            <Stack
-              screenOptions={{
-                animation: isReduced ? 'none' : 'default',
-                contentStyle: { backgroundColor: colors.content },
-                headerShown: false,
-              }}
-            />
-          )}
+          <AppLockProvider
+            auth={services.auth}
+            device={deviceLock}
+            storage={storage}
+            userId={session.user?.id ?? null}
+          >
+            {session.status === 'loading' ? (
+              <Loading label={t('status.loading')} />
+            ) : (
+              <Stack
+                screenOptions={{
+                  animation: isReduced ? 'none' : 'default',
+                  contentStyle: { backgroundColor: colors.content },
+                  headerShown: false,
+                }}
+              />
+            )}
+          </AppLockProvider>
         </AppGate>
         <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.content }} />
       </SafeAreaView>

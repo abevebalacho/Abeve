@@ -45,6 +45,10 @@ export interface Platform extends SignInPage {
   push?: PushPlatform;
 }
 
+/** Where a device keeps the session. The same name the client chooses by itself, so nobody is signed out by an update. */
+export const sessionKeyOf = (supabaseUrl: string): string =>
+  `sb-${new URL(supabaseUrl).hostname.split('.')[0] ?? ''}-auth-token`;
+
 /** Everything an app needs from the server, over one connection and one session. */
 export function createServices(config: AppConfig, platform: Platform): Services {
   if (config.supabase === null) {
@@ -61,8 +65,7 @@ export function createServices(config: AppConfig, platform: Platform): Services 
     };
   }
   const { url, publishableKey } = config.supabase;
-  // The same name the client chooses by itself, so nobody is signed out by an update.
-  const storageKey = `sb-${new URL(url).hostname.split('.')[0] ?? ''}-auth-token`;
+  const storageKey = sessionKeyOf(url);
   const client = createClient<Database>(url, publishableKey, {
     auth: {
       storageKey,

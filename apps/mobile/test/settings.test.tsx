@@ -1,4 +1,5 @@
 import {
+  appLockKey,
   AuthProblemError,
   createMemoryAuthService,
   createMemoryUserSettings,
@@ -9,6 +10,8 @@ import {
 } from '@repo/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useAccountLocale } from '@/account-locale';
+import { AppLockProvider } from '@/app-lock';
+import type { DeviceLock } from '@/lib/device-lock.types';
 import { createUsageConsent } from '@/lib/usage-consent';
 import { SettingsScreen } from '@/settings-screen';
 import { itemDraftKey } from '@/use-draft';
@@ -24,6 +27,8 @@ interface ShowOptions {
   settings?: UserSettingsRepository;
   locale?: 'he' | 'en' | null;
   preferences?: Partial<Preferences>;
+  /** The phone of a person who turned the lock on. */
+  device?: DeviceLock | null;
 }
 
 async function show({
@@ -32,24 +37,30 @@ async function show({
   settings = createMemoryUserSettings(),
   locale = null,
   preferences = { locale },
+  device = null,
 }: ShowOptions = {}) {
   const saveTextFile = jest.fn<Promise<void>, [string, string]>().mockResolvedValue();
   const measure = jest.fn<undefined, [boolean]>();
-  const storage = fakeStorage({ [itemDraftKey(USER.id)]: 'a draft' });
+  const storage = fakeStorage({
+    [itemDraftKey(USER.id)]: 'a draft',
+    ...(device && { [appLockKey(USER.id)]: 'on' }),
+  });
   const usageConsent = createUsageConsent(settings, storage, measure);
   function WithLocale() {
     useAccountLocale(settings, USER.id);
     return (
-      <SettingsScreen
-        auth={auth}
-        notifications={notifications}
-        onDesign={null}
-        saveTextFile={saveTextFile}
-        settings={settings}
-        storage={storage}
-        usageConsent={usageConsent}
-        user={USER}
-      />
+      <AppLockProvider auth={auth} device={device} storage={storage} userId={USER.id}>
+        <SettingsScreen
+          auth={auth}
+          notifications={notifications}
+          onDesign={null}
+          saveTextFile={saveTextFile}
+          settings={settings}
+          storage={storage}
+          usageConsent={usageConsent}
+          user={USER}
+        />
+      </AppLockProvider>
     );
   }
   const view = await renderScreen(<WithLocale />, { preferences });
@@ -239,6 +250,26 @@ describe('privacy', () => {
   });
 });
 
+/** Recognises the person every time. */
+function phoneWithLock() {
+  let report: (isAway: boolean) => void = () => undefined;
+  const move = (isAway: boolean) =>
+    act(async () => {
+      report(isAway);
+      await Promise.resolve();
+    });
+  const device: DeviceLock = {
+    canRecognise: () => Promise.resolve(true),
+    ask: () => Promise.resolve('unlocked'),
+    hideFromAppList: () => Promise.resolve(),
+    onAwayChange: (run) => {
+      report = run;
+      return () => undefined;
+    },
+  };
+  return { device, leave: () => move(true), comeBack: () => move(false) };
+}
+
 describe('account', () => {
   it('exports the data to a file', async () => {
     const { saveTextFile } = await show();
@@ -248,8 +279,33 @@ describe('account', () => {
     });
   });
 
+  it('does not offer the file above a covered app, only after the person is back', async () => {
+    const auth = createMemoryAuthService({ signedInAs: EMAIL });
+    let answer: () => void = () => undefined;
+    auth.exportData = () =>
+      new Promise((resolve) => {
+        answer = () => {
+          resolve({ account: { id: USER.id, email: EMAIL } });
+        };
+      });
+    const phone = phoneWithLock();
+    const { saveTextFile } = await show({ auth, device: phone.device });
+    await press('הורדת המידע שלי');
+    await phone.leave();
+    await act(async () => {
+      answer();
+      await Promise.resolve();
+    });
+    expect(saveTextFile).not.toHaveBeenCalled();
+    await phone.comeBack();
+    await waitFor(() => {
+      expect(saveTextFile).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('deletes only after a second question', async () => {
-    const { auth, storage } = await show();
+    const { auth, storage } = await show({ device: phoneWithLock().device });
+    expect(storage.entries.has(appLockKey(USER.id))).toBe(true);
     await press('מחיקת החשבון');
     expect(await auth.currentUser()).not.toBeNull();
     await press('ביטול');
@@ -264,9 +320,10 @@ describe('account', () => {
   });
 
   it.each(['יציאה', 'יציאה מכל המכשירים'])(
-    '%s leaves nothing that was typed on the device',
+    '%s leaves no lock and nothing that was typed on the device',
     async (name) => {
-      const { auth, storage } = await show();
+      const { auth, storage } = await show({ device: phoneWithLock().device });
+      expect(storage.entries.has(appLockKey(USER.id))).toBe(true);
       await press(name);
       await waitFor(async () => {
         expect(await auth.currentUser()).toBeNull();

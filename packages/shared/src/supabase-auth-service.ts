@@ -53,10 +53,6 @@ export function createSupabaseAuthService(
   readSession: () => Promise<string | null> = () => Promise.resolve(null),
 ): AuthService {
   const { auth } = client;
-  const signOut = async (scope: 'local' | 'global') => {
-    const { error } = await auth.signOut({ scope });
-    throwIf(error);
-  };
 
   return {
     // Read from this device, only to choose a screen. The database checks the token on every request.
@@ -128,8 +124,19 @@ export function createSupabaseAuthService(
       if (code === null) throw new AuthProblemError('unknown');
       throwIf((await auth.exchangeCodeForSession(code)).error);
     },
-    signOut: () => signOut('local'),
-    signOutEverywhere: () => signOut('global'),
+    signOut: async () => {
+      const { error } = await auth.signOut({ scope: 'local' });
+      if (!error) return;
+      // The client forgets the session before it tells the server. Whoever asked can clean up after
+      // the person when it is gone from here, also if the server did not hear about it.
+      const { data } = await auth.getSession();
+      // The client may say that nobody is here while it still keeps a session it could not renew.
+      if (data.session !== null || (await readSession()) !== null) throwIf(error);
+    },
+    signOutEverywhere: async () => {
+      const { error } = await auth.signOut({ scope: 'global' });
+      throwIf(error);
+    },
     exportData: async () => {
       const { data, error } = await client.rpc('export_my_data');
       throwIf(error);

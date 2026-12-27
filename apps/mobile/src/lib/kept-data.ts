@@ -8,16 +8,13 @@ import {
 } from '@repo/shared';
 import { QueryCache, QueryClient, type InfiniteData } from '@tanstack/react-query';
 import { itemDraftKey } from '../use-draft';
-import type { TextStorage } from './chunked-storage';
+import { KEPT_DATA, type TextStorage } from './chunked-storage';
 
 export type ItemPages = InfiniteData<ItemPage, ItemPage['items'][number] | null>;
 
 /** Every key starts with what it is, and then whose it is, so two people never share an answer. */
 export const itemsKey = (userId: string, search = '') => ['items', userId, search] as const;
 export const settingsKey = (userId: string) => ['settings', userId] as const;
-
-/** One entry for the whole device: only the last person who signed in has kept data. */
-export const KEPT_DATA = 'kept-data';
 
 export interface KeptStore {
   client: QueryClient;
@@ -75,7 +72,7 @@ export function createKeptData(device: TextStorage): KeptStore {
     // The device works in order, so a write that already started is deleted as well.
     await Promise.all([
       device.removeItem(KEPT_DATA),
-      // A sign-out without internet ends with an error, so the screen that asked cannot do this.
+      // Someone who was signed out from another device pressed nothing here, so no screen does this.
       last !== null && device.removeItem(itemDraftKey(last)),
     ]);
   };

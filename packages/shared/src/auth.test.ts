@@ -220,6 +220,23 @@ describe('supabase', () => {
     expect(await auth.currentUser()).toEqual(USER);
   });
 
+  it.each([
+    ['there is no internet', {}],
+    ['the server fails', { '/auth/v1/logout': { status: 500, body: { message: 'x' } } }],
+  ])('signs out of this device also when %s', async (_name, logout) => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION }, ...logout });
+    await auth.verifyCode(USER.email, '12345678');
+    await auth.signOut();
+    expect(await auth.currentUser()).toBeNull();
+  });
+
+  it('stays signed in when the other devices could not be signed out', async () => {
+    const { auth } = serviceWith({ '/auth/v1/verify': { status: 200, body: SESSION } });
+    await auth.verifyCode(USER.email, '12345678');
+    expect(await problemOf(auth.signOutEverywhere())).toBe('offline');
+    expect(await auth.currentUser()).toEqual(USER);
+  });
+
   it('keeps the person signed in when deleting the account failed', async () => {
     const { auth } = serviceWith({
       '/auth/v1/verify': { status: 200, body: SESSION },
@@ -261,8 +278,8 @@ describe('a session that is on the device', () => {
   const KEY = 'sb-example-auth-token';
   const keep = (session: unknown) => new Map([[KEY, JSON.stringify(session)]]);
   /** The client of the app, with a session that ended an hour ago. */
-  function returning(answers: Record<string, { status: number; body: unknown }>) {
-    const kept = keep({ ...SESSION, expires_at: 1 });
+  function returning(answers: Record<string, { status: number; body: unknown }>, expires_at = 1) {
+    const kept = keep({ ...SESSION, expires_at });
     const client = createClient<Database>('https://example.supabase.co', 'sb_publishable_example', {
       auth: {
         autoRefreshToken: false,
@@ -300,6 +317,30 @@ describe('a session that is on the device', () => {
     // Not signed out, so nothing of the person is deleted.
     expect(heard).not.toHaveBeenCalled();
     expect(kept.size).toBe(1);
+  });
+
+  it('is not signed out while it is still kept, also when the client says that nobody is here', async () => {
+    vi.useFakeTimers();
+    const refused = {
+      status: 429,
+      body: { code: 429, error_code: 'over_request_rate_limit', msg: 'x' },
+    };
+    const { auth, kept } = returning({ '/auth/v1/token': refused }, Date.now() / 1000 + 30);
+    // The server refuses to renew it. It still works for half a minute, so the client keeps it.
+    expect(await auth.currentUser()).toEqual(USER);
+    vi.setSystemTime(Date.now() + 40_000);
+    expect(await auth.currentUser()).toBeNull();
+    expect(await problemOf(auth.signOut())).toBe('too_many_attempts');
+    expect(kept.size).toBe(1);
+    vi.useRealTimers();
+  });
+
+  it('is gone after the account was deleted, also when the internet stopped right after it', async () => {
+    const deleted = { '/rest/v1/rpc/delete_my_account': { status: 200, body: null } };
+    const { auth, kept } = returning(deleted, Date.now() / 1000 + 3600);
+    await auth.deleteAccount();
+    expect(kept.size).toBe(0);
+    expect(await auth.rememberedUser()).toBeNull();
   });
 
   it('is gone when the server refuses to renew it', async () => {

@@ -1,4 +1,5 @@
 export * from './admin';
+export * from './app-lock';
 export { fitsSetting, isStoreUrl, isVersion } from './app-settings';
 export { gateFor, isOlder, loadAppStatus, OPEN, type AppGate, type AppStatus } from './app-status';
 export * from './auth';
@@ -45,7 +46,7 @@ export { createMemoryItemRepository } from './memory-item-repository';
 export { createSupabaseItemRepository } from './supabase-item-repository';
 export { createMemoryAuthService, LOCAL_SIGN_IN_CODE } from './memory-auth-service';
 export { createSupabaseAuthService, type SignInPage } from './supabase-auth-service';
-export { createServices, type Platform, type Services } from './create-services';
+export { createServices, sessionKeyOf, type Platform, type Services } from './create-services';
 export {
   checkFile,
   checkRoom,

@@ -44,18 +44,21 @@ export async function renderScreen(
     setOnline = run;
     return () => undefined;
   };
-  const view = await render(
+  const around = (inside: ReactNode) => (
     <PreferencesProvider applyLocale={applyLocale} applyTheme={applyTheme} store={store}>
       <ConnectionProvider onConnectionChange={listen}>
-        <QueryClientProvider client={client}>{screen}</QueryClientProvider>
+        <QueryClientProvider client={client}>{inside}</QueryClientProvider>
       </ConnectionProvider>
-    </PreferencesProvider>,
+    </PreferencesProvider>
   );
+  const view = await render(around(screen));
   return {
     ...view,
     store,
     applyLocale,
     applyTheme,
+    /** The same screen with other values, like when another person signs in. */
+    showInstead: (next: ReactNode) => view.rerender(around(next)),
     setOnline: (isOnline: boolean) => {
       setOnline(isOnline);
     },
