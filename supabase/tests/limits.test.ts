@@ -110,14 +110,18 @@ describe('the number of devices', () => {
 it.each([
   ['items', `insert into items (title) values ('a')`],
   ['devices', `insert into devices (installation_id, platform) values (gen_random_uuid(), 'ios')`],
-])('saving %s holds a lock of the person', async (_table, sql) => {
-  const locks = await actAs(db, ALICE, async (tx) => {
+])('saving %s holds a lock of the person', async (table, sql) => {
+  // This lock exactly: on the real database the tests share a transaction, which keeps others too.
+  const { rows } = await actAs(db, ALICE, async (tx) => {
     await tx.query(sql);
     return tx.query(
-      `select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()`,
+      `select 1 from pg_locks
+       where locktype = 'advisory' and pid = pg_backend_pid()
+         and (classid::bigint << 32 | objid::bigint) = hashtextextended($1, 0)`,
+      [`${table}:${ALICE.userId}`],
     );
   });
-  expect(locks.rows).toHaveLength(1);
+  expect(rows).toHaveLength(1);
 });
 
 describe('one part of the list', () => {
