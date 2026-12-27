@@ -151,6 +151,22 @@ describe('search', () => {
     expect(await screen.findByText('Item 1')).toBeTruthy();
   });
 
+  it('keeps the matches that are here when the server did not answer, and says so', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const repository = createMemoryItemRepository(manyItems(25));
+    await show(repository);
+    await screen.findByText('Item 1');
+    jest.spyOn(repository, 'listPage').mockRejectedValueOnce(new Error('offline'));
+    await type('Item 2');
+    expect(await screen.findByText('לא הצלחנו לטעון את הנתונים.')).toBeTruthy();
+    expect(screen.getByText('Item 20')).toBeTruthy();
+    expect(screen.queryByText('Item 1')).toBeNull();
+    expect(screen.queryByText('לא נמצאו פריטים כאלה.')).toBeNull();
+    await fireEvent.press(button('ניסיון נוסף'));
+    expect(await screen.findByText('Item 25')).toBeTruthy();
+    log.mockRestore();
+  });
+
   it('says that nothing was found only after the server answered', async () => {
     const repository = createMemoryItemRepository([ITEM]);
     await show(repository);
