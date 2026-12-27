@@ -5,7 +5,7 @@ import { createItemRepository } from './create-item-repository';
 import type { Database } from './database.types';
 import type { AppConfig } from './env';
 import { createFeatureFlags, loadTelemetrySwitches, type FeatureFlags } from './feature-flags';
-import type { ItemRepository } from './item-repository';
+import type { PagedItemRepository } from './item-repository';
 import { createSupabaseFileStore, type FileStore } from './files';
 import { createMemoryAuthService } from './memory-auth-service';
 import {
@@ -23,7 +23,7 @@ import {
 
 export interface Services {
   auth: AuthService;
-  items: ItemRepository;
+  items: PagedItemRepository;
   settings: UserSettingsRepository;
   flags: FeatureFlags;
   loadTelemetrySwitches: () => Promise<TelemetrySwitches>;
