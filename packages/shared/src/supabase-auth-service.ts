@@ -130,7 +130,8 @@ export function createSupabaseAuthService(
       // The client forgets the session before it tells the server. Whoever asked can clean up after
       // the person when it is gone from here, also if the server did not hear about it.
       const { data } = await auth.getSession();
-      if (data.session !== null) throwIf(error);
+      // The client may say that nobody is here while it still keeps a session it could not renew.
+      if (data.session !== null || (await readSession()) !== null) throwIf(error);
     },
     signOutEverywhere: async () => {
       const { error } = await auth.signOut({ scope: 'global' });
