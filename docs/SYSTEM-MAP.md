@@ -70,6 +70,7 @@ flowchart TB
 | מסכי כניסה באתר | `apps/web/src/app/sign-in`, `apps/web/src/app/two-step` |
 | איזה קוד רץ בעמוד באתר | `apps/web/src/content-security-policy.ts`, נשלח מ-`apps/web/src/proxy.ts`. שירות חיצוני חדש נוסף שם |
 | רשימת פריטים בחלקים וחיפוש | `list_items` במסד, `packages/shared/src/item-repository.ts` |
+| נתונים שמוצגים מיד, ומה נשמר במכשיר | `apps/mobile/src/lib/kept-data.ts`. המסכים משתמשים ב-`use-items.ts`, ‏`use-save-item.ts` ו-`use-account-settings.ts`. [ההחלטה](decisions/11-kept-data.md) |
 | מסכי הדשבורד | `apps/web/src/app/dashboard`. הבדיקה מי נכנס: `apps/web/src/server/admin.ts` |
 | האתר לניהול הפרויקט וללמידה | `apps/web/src/app/project`, `apps/web/src/app/learn`. הרכיבים: `apps/web/src/project`. קריאת המסמכים והבדיקה שהם לא סותרים: `packages/shared/src/project` |
 | הנתונים והחוקים של הדשבורד | `packages/shared/src/admin` |
@@ -136,6 +137,7 @@ flowchart LR
 | מה | מתי נמחק |
 |---|---|
 | הכניסה לחשבון | ביציאה |
+| 20 הפריטים הראשונים וההגדרות, של מי שמחובר | ביציאה, ביציאה ממכשיר אחר, במחיקת החשבון, וכשאדם אחר נכנס |
 | שפה, תצוגה, ערכת העיצוב, ואם הפתיחה הוצגה | נשאר |
 | המייל שהוקלד במסך הכניסה | אחרי הכניסה, ולא מוצג אחרי 10 דקות |
 | מספר אקראי למדידת שימוש, רק אחרי הסכמה | כשמבטלים את ההסכמה |
