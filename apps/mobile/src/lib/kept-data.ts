@@ -7,6 +7,7 @@ import {
   type UserSettings,
 } from '@repo/shared';
 import { QueryCache, QueryClient, type InfiniteData } from '@tanstack/react-query';
+import { itemDraftKey } from '../use-draft';
 import type { TextStorage } from './chunked-storage';
 
 export type ItemPages = InfiniteData<ItemPage, ItemPage['items'][number] | null>;
@@ -22,7 +23,7 @@ export interface KeptStore {
   client: QueryClient;
   /** This person is signed in. Puts back what this device keeps for them, and deletes what it keeps for others. */
   open: (userId: string) => Promise<void>;
-  /** Nobody is signed in. Deletes everything, from the memory and from the device. */
+  /** Nobody is signed in. Deletes everything, also a draft, from the memory and from the device. */
   clear: () => Promise<void>;
 }
 
@@ -67,11 +68,16 @@ export function createKeptData(device: TextStorage): KeptStore {
   });
 
   const clear = async () => {
+    const last = owner;
     owner = null;
     written = '';
     client.clear();
     // The device works in order, so a write that already started is deleted as well.
-    await device.removeItem(KEPT_DATA);
+    await Promise.all([
+      device.removeItem(KEPT_DATA),
+      // A sign-out without internet ends with an error, so the screen that asked cannot do this.
+      last !== null && device.removeItem(itemDraftKey(last)),
+    ]);
   };
 
   const putBack = (userId: string, { items, settings }: KeptData) => {
