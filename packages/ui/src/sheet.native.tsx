@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from './button.native';
 import type { SheetProps } from './component.types';
+import { useCovered } from './covered.native';
 import { AppText } from './text.native';
 import { useTheme } from './theme.native';
 import { spacing } from './tokens';
@@ -10,6 +11,7 @@ import { useReducedMotion } from './use-reduced-motion.native';
 export function Sheet({ isOpen, title, closeLabel, onClose, children }: SheetProps) {
   const { colors, direction, radius } = useTheme();
   const isReduced = useReducedMotion();
+  const isCovered = useCovered();
   return (
     <Modal
       animationType={isReduced ? 'none' : 'slide'}
@@ -17,7 +19,7 @@ export function Sheet({ isOpen, title, closeLabel, onClose, children }: SheetPro
       // The back button of Android, and Escape in a browser.
       onRequestClose={onClose}
       transparent
-      visible={isOpen}
+      visible={isOpen && !isCovered}
     >
       {/* A window of its own, so it does not get the direction of the screen below it. */}
       <View accessibilityViewIsModal style={[styles.screen, { direction }]}>

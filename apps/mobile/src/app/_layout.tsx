@@ -1,5 +1,6 @@
 import { directionOf } from '@repo/shared';
 import { Loading, Message, spacing, useReducedMotion, useTheme } from '@repo/ui/native';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { LocaleProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
@@ -10,7 +11,9 @@ import { config } from '@/lib/env';
 import '@/lib/telemetry';
 import { AppGate } from '@/app-gate';
 import { useAccountLocale } from '@/account-locale';
+import { AppLockProvider } from '@/app-lock';
 import { ConnectionProvider, OfflineBanner } from '@/connection';
+import { deviceLock } from '@/lib/device-lock';
 import {
   appVersion,
   applyLocale,
@@ -20,8 +23,8 @@ import {
   updaterFor,
 } from '@/lib/platform';
 import { preferences } from '@/lib/preferences-store';
-import { services } from '@/lib/services';
-import { forgetDraftsOfGuests } from '@/lib/storage';
+import { forgetPerson, keptData, services, setActive } from '@/lib/services';
+import { storage } from '@/lib/storage';
 import { PreferencesProvider, usePreferences } from '@/preferences';
 import { SessionProvider, useSession } from '@/session';
 
@@ -49,17 +52,24 @@ function Screens() {
           updaterFor={updaterFor}
           version={appVersion}
         >
-          {session.status === 'loading' ? (
-            <Loading label={t('status.loading')} />
-          ) : (
-            <Stack
-              screenOptions={{
-                animation: isReduced ? 'none' : 'default',
-                contentStyle: { backgroundColor: colors.content },
-                headerShown: false,
-              }}
-            />
-          )}
+          <AppLockProvider
+            auth={services.auth}
+            device={deviceLock}
+            storage={storage}
+            userId={session.user?.id ?? null}
+          >
+            {session.status === 'loading' ? (
+              <Loading label={t('status.loading')} />
+            ) : (
+              <Stack
+                screenOptions={{
+                  animation: isReduced ? 'none' : 'default',
+                  contentStyle: { backgroundColor: colors.content },
+                  headerShown: false,
+                }}
+              />
+            )}
+          </AppLockProvider>
         </AppGate>
         <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.content }} />
       </SafeAreaView>
@@ -75,10 +85,13 @@ export default function RootLayout() {
           auth={services.auth}
           notifications={services.notifications}
           onAppActive={onAppActive}
-          onGuest={forgetDraftsOfGuests}
-          setActive={services.setActive}
+          onGuest={forgetPerson}
+          onUser={keptData.open}
+          setActive={setActive}
         >
-          <Screens />
+          <QueryClientProvider client={keptData.client}>
+            <Screens />
+          </QueryClientProvider>
         </SessionProvider>
       </ConnectionProvider>
     </PreferencesProvider>

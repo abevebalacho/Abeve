@@ -16,15 +16,18 @@
     "@expo/metro-runtime": "~58.0.19",
     "@repo/shared": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.10",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.18",
+    "expo-local-authentication": "~58.0.3",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
+    "expo-screen-capture": "~58.0.6",
     "expo-secure-store": "~58.0.4",
     "expo-sharing": "~58.0.25",
     "expo-status-bar": "~58.0.6",
@@ -54,6 +57,9 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/test/environment.ts"
+    ],
     "testMatch": [
       "<rootDir>/test/**/*.test.tsx"
     ],
