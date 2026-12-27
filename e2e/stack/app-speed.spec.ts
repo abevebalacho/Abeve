@@ -99,6 +99,8 @@ for (const language of ['עברית', 'English']) {
       await openSettings(page);
       await page.getByRole('radio', { name: language }).click();
       await page.getByRole('tab', { name: 'Items', exact: true }).click();
+      // The tab goes back in the history of the browser, and that cancels a reload that starts meanwhile.
+      await expect(page).toHaveURL(({ pathname }) => pathname === '/');
     }
     await addItems(id, 25);
     await page.reload();
